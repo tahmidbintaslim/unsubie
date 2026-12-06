@@ -109,7 +109,11 @@
     <input id="allowWebsites" type="checkbox">
     When a sender has no one-click unsubscribe, open its "Go to website" link (up to 5 per run)
   </label>
-  <button id="startBtn">Start sweep</button>
+  <label class="option">
+    <input id="confirmSweep" type="checkbox">
+    I want to sweep every sender shown. This cannot be undone.
+  </label>
+  <button id="startBtn" disabled>Start sweep</button>
   <button id="stopBtn">Stop</button>
   <div id="status" role="status" aria-live="polite">Ready</div>
 

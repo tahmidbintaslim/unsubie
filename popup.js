@@ -1,5 +1,6 @@
 const statusEl = document.getElementById("status");
 const allowWebsitesEl = document.getElementById("allowWebsites");
+const confirmSweepEl = document.getElementById("confirmSweep");
 const startBtn = document.getElementById("startBtn");
 const { describeState } = globalThis.GmailUnsubscriber;
 
@@ -32,11 +33,20 @@ const sendToTab = async (tabId, message) => {
 };
 
 let gmailTabId = null;
+let starting = false;
+let running = false;
+
+const syncStart = () => {
+  confirmSweepEl.disabled = starting || running;
+  startBtn.disabled = starting || running || !confirmSweepEl.checked;
+};
+confirmSweepEl.addEventListener("change", syncStart);
+syncStart();
 
 const show = (state) => {
   statusEl.textContent = describeState(state);
-  // A second Start during a run would do nothing useful; make that visible.
-  startBtn.disabled = state?.phase === "running";
+  running = state?.phase === "running";
+  syncStart();
 };
 
 // A run keeps going after the popup closes. Reopening it shows the counts.
@@ -53,22 +63,31 @@ const init = async () => {
 };
 
 startBtn.addEventListener("click", async () => {
-  const tab = await getGmailTab();
-  if (!tab) {
-    statusEl.textContent = "Open Gmail first.";
-    return;
-  }
-  gmailTabId = tab.id;
+  if (starting || running || !confirmSweepEl.checked) return;
+  const allowWebsites = allowWebsitesEl.checked;
+  // Consume confirmation before any async tab lookup, so a rapid second click
+  // cannot launch a second attempt or carry consent into a later sweep.
+  confirmSweepEl.checked = false;
+  starting = true;
+  syncStart();
   try {
+    const tab = await getGmailTab();
+    if (!tab) {
+      statusEl.textContent = "Open Gmail first.";
+      return;
+    }
+    gmailTabId = tab.id;
     await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: SCRIPT_FILES });
+    statusEl.textContent = "Starting...";
+    const res = await sendToTab(tab.id, { action: "START", allowWebsites });
+    if (res?.state) show(res.state);
+    else statusEl.textContent = "Reload Gmail and try again.";
   } catch {
     statusEl.textContent = "Could not run on this tab. Reload Gmail and try again.";
-    return;
+  } finally {
+    starting = false;
+    syncStart();
   }
-  statusEl.textContent = "Starting...";
-  const res = await sendToTab(tab.id, { action: "START", allowWebsites: allowWebsitesEl.checked });
-  if (res?.state) show(res.state);
-  else statusEl.textContent = "Reload Gmail and try again.";
 });
 
 document.getElementById("stopBtn").addEventListener("click", async () => {

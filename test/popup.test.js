@@ -39,19 +39,49 @@ beforeEach(() => {
 
 const status = () => win.document.getElementById("status").textContent;
 const click = (id) => win.document.getElementById(id).click();
+const confirmSweep = () => {
+  const input = win.document.getElementById("confirmSweep");
+  input.checked = true;
+  input.dispatchEvent(new win.Event("change"));
+};
+const startSweep = () => {
+  confirmSweep();
+  click("startBtn");
+};
 const running = { phase: "running", unsubscribed: 0, skipped: 0, websites: 0, attempted: 0 };
 
 describe("popup.js", () => {
+  it("does not inject or start without an explicit all-senders confirmation", async () => {
+    const start = win.document.getElementById("startBtn");
+    expect(start.disabled).toBe(true);
+    click("startBtn");
+    await vi.waitFor(() => expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(7, { action: "STATUS" }));
+    expect(chrome.scripting.executeScript).not.toHaveBeenCalled();
+    expect(chrome.tabs.sendMessage).not.toHaveBeenCalledWith(7, expect.objectContaining({ action: "START" }));
+  });
+
+  it("requires a new confirmation after an attempt and ignores rapid repeat clicks", async () => {
+    replies.START = { state: { ...running, phase: "done" } };
+    startSweep();
+    click("startBtn");
+    await vi.waitFor(() => expect(status()).toBe("Swept: 0 unsubscribed, 0 skipped."));
+    expect(chrome.scripting.executeScript).toHaveBeenCalledTimes(1);
+    expect(win.document.getElementById("confirmSweep").checked).toBe(false);
+    expect(win.document.getElementById("startBtn").disabled).toBe(true);
+    confirmSweep();
+    expect(win.document.getElementById("startBtn").disabled).toBe(false);
+  });
+
   it("asks for Gmail and injects nothing when Chrome hides the tab URL", async () => {
     tab = { id: 7 };
-    click("startBtn");
+    startSweep();
     await vi.waitFor(() => expect(status()).toBe("Open Gmail first."));
     expect(chrome.scripting.executeScript).not.toHaveBeenCalled();
   });
 
   it("asks for Gmail on another site", async () => {
     tab = { id: 7, url: "https://example.com/" };
-    click("startBtn");
+    startSweep();
     await vi.waitFor(() => expect(status()).toBe("Open Gmail first."));
     expect(chrome.scripting.executeScript).not.toHaveBeenCalled();
   });
@@ -59,7 +89,7 @@ describe("popup.js", () => {
   it("on Gmail, injects the loop and the bridge, then sends START", async () => {
     replies.START = { state: running };
     win.document.getElementById("allowWebsites").checked = true;
-    click("startBtn");
+    startSweep();
     await vi.waitFor(() => expect(status()).toBe("Running: 0 unsubscribed, 0 skipped."));
     expect(chrome.scripting.executeScript).toHaveBeenCalledWith({
       target: { tabId: 7 },
@@ -70,7 +100,7 @@ describe("popup.js", () => {
 
   it("says so when the tab cannot be scripted", async () => {
     chrome.scripting.executeScript.mockRejectedValueOnce(new Error("Cannot access contents of the page."));
-    click("startBtn");
+    startSweep();
     await vi.waitFor(() => expect(status()).toBe("Could not run on this tab. Reload Gmail and try again."));
   });
 
@@ -85,6 +115,7 @@ describe("popup.js", () => {
   it("disables Start while a run is going and re-enables it after", async () => {
     await vi.waitFor(() => expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(7, { action: "STATUS" }));
     const start = win.document.getElementById("startBtn");
+    confirmSweep();
     onMessage({ type: "PROGRESS", state: { ...running } }, { tab: { id: 7 } });
     expect(start.disabled).toBe(true);
     onMessage({ type: "PROGRESS", state: { ...running, phase: "done" } }, { tab: { id: 7 } });

@@ -17,7 +17,7 @@
 
 *The extension's own popup and loop, running in [`demo/`](demo/) against the hand-written test fixture. This is not real Gmail.*
 
-> **There is no undo and no selection yet.** A run goes through every sender on the page, and the extension cannot re-subscribe you. Only press Start when you want to leave every list shown.
+> **There is no undo and no selection yet.** A run goes through every sender on the page, and the extension cannot re-subscribe you. Confirm that you want to sweep every sender shown before pressing **Start sweep**.
 
 ## Quick start
 
@@ -27,7 +27,7 @@ git clone https://github.com/tahmidbintaslim/gmail-auto-unsubscribe.git
 
 1. Open `chrome://extensions`, turn on **Developer mode** and click **Load unpacked**. Select the cloned folder.
 2. In Gmail, open **Manage subscriptions** (left menu, maybe under **More**).
-3. Click the extension icon, then **Start Unsubscribing**. Press **Stop** at any time.
+3. Click the extension icon, confirm the all-sender sweep, then press **Start sweep**. Press **Stop** at any time.
 
 No `npm install` is needed to use it. To watch it run without Gmail, open the [hosted demo](https://unsubsweep.vercel.app/demo/) or run `npm run demo`.
 
@@ -164,7 +164,7 @@ There is no build step: Chrome loads the source files as they are. You do not ne
 ## Use
 
 1. Open Gmail in Chrome and go to **Manage subscriptions** in the left menu (Gmail may list it under **More**). If your account does not show that page, the extension has nothing to work on.
-2. Click the UnsubSweep icon, then **Start sweep**.
+2. Click the UnsubSweep icon, confirm the all-sender sweep, then press **Start sweep**.
 3. Leave the Gmail tab alone while it runs. Press **Stop** at any time.
 
 The extension matches Gmail's English labels (Unsubscribe, Cancel, Go to website). With Gmail set to another language it finds nothing to click.
