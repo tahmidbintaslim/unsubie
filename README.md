@@ -1,11 +1,11 @@
+# Unsubie
+
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg">
     <img src="brand/logo.svg" alt="Unsubie" width="260">
   </picture>
 </p>
-
-# Unsubie
 
 **Press Start once and it clicks Unsubscribe for each sender on Gmail's Manage subscriptions page, up to 250 per run. No Gmail API, no OAuth, no server.**
 
