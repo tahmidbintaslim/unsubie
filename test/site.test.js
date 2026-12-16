@@ -105,13 +105,18 @@ describe("vercel.json", () => {
     expect(rule?.destination).toBe("/privacy.html");
     expect(existsSync(join(root, "web/privacy.html"))).toBe(true);
   });
+
+  it("sends every old-name URL to the same path on the new domain", () => {
+    const rule = config.redirects.find((r) => r.has?.[0]?.value === "unsubsweep.vercel.app");
+    expect(rule).toMatchObject({ source: "/:path*", destination: "https://unsubie.vercel.app/:path*", permanent: true });
+  });
 });
 
 describe("search and sharing", () => {
   it("sitemap lists every page and robots.txt points at it", () => {
-    const urls = [...read("web/public/sitemap.xml").matchAll(/<loc>https:\/\/unsubsweep\.vercel\.app(.*?)<\/loc>/g)].map((m) => m[1]);
+    const urls = [...read("web/public/sitemap.xml").matchAll(/<loc>https:\/\/unsubie\.vercel\.app(.*?)<\/loc>/g)].map((m) => m[1]);
     expect(urls).toEqual(["/", "/try/", "/docs/", "/privacy"]);
-    expect(read("web/public/robots.txt")).toContain("Sitemap: https://unsubsweep.vercel.app/sitemap.xml");
+    expect(read("web/public/robots.txt")).toContain("Sitemap: https://unsubie.vercel.app/sitemap.xml");
   });
 
   it("has a share image and valid structured data that claims no ratings", () => {

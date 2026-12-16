@@ -5,7 +5,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a bug. Please check [Known limitations](https://github.com/tahmidbintaslim/gmail-auto-unsubscribe#known-limitations) first: only the English Gmail interface is supported.
+        Thanks for reporting a bug. Please check [Known limitations](https://github.com/tahmidbintaslim/unsubie#known-limitations) first: only the English Gmail interface is supported.
         Do not paste real sender names, email addresses or message content. For a security problem, do not use this form. Follow SECURITY.md instead.
   - type: textarea
     id: what-happened

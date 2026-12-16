@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 const here = (p: string) => resolve(import.meta.dirname, p);
 const partial = (name: string) => readFileSync(here(`src/partials/${name}.html`), "utf8");
 
-const SITE = "https://unsubsweep.vercel.app";
+const SITE = "https://unsubie.vercel.app";
 
 // Canonical URL and share tags for every page, built from its own title and description.
 function seo(html: string, path: string): string {
@@ -16,7 +16,7 @@ function seo(html: string, path: string): string {
     `<link rel="canonical" href="${url}">`,
     `<meta name="theme-color" content="#F2542D">`,
     `<meta property="og:type" content="website">`,
-    `<meta property="og:site_name" content="UnsubSweep">`,
+    `<meta property="og:site_name" content="Unsubie">`,
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
@@ -34,7 +34,7 @@ export default defineConfig({
   plugins: [
     {
       // One header and one footer for every page, inlined at build time so pages work without JS.
-      name: "unsubsweep-partials",
+      name: "unsubie-partials",
       transformIndexHtml: (html, ctx) =>
         seo(html, ctx.path).replace("<!--header-->", partial("header")).replace("<!--footer-->", partial("footer")),
     },
