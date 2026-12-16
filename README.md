@@ -35,6 +35,7 @@ No `npm install` is needed to use it. To watch it run without Gmail, open the [h
 
 - [Features](#features)
 - [How it works](#how-it-works)
+- [Architecture](#architecture)
 - [What it clicks](#what-it-clicks)
 - [When a run stops](#when-a-run-stops)
 - [What it never does](#what-it-never-does)
@@ -86,6 +87,12 @@ sequenceDiagram
 - `popup.js` checks the active tab and injects the two scripts only when you press Start. Nothing runs in Gmail before that.
 - `unsubscriber.js` holds the loop: it finds sender rows and dialogs by their English labels, clicks, counts and enforces the limits.
 - `content.js` passes Start, Stop and status messages between the popup and the loop.
+
+## Architecture
+
+![Architecture: popup, content script, unsubscriber loop, Gmail page; landing site with Sentry and Clarity](docs/architecture.svg)
+
+Source: [`docs/architecture.excalidraw`](docs/architecture.excalidraw) (open it at [excalidraw.com](https://excalidraw.com)).
 
 ## What it clicks
 
@@ -235,7 +242,7 @@ scripts/package.mjs   Builds the Chrome Web Store zip (npm run package)
 ## Deployment
 
 - **Extension:** `npm run package` writes `dist/unsubsweep-<version>.zip` (Chrome, Edge, Opera) and `-firefox.zip` with only the shipped files. Per-store steps are in [`docs/submission.md`](docs/submission.md); the copy is in [`docs/store-listing.md`](docs/store-listing.md). The name uses "for Gmail" only, per Google's branding rules.
-- **Website:** Vercel builds [`web/`](web/) (`npm run build --prefix web`) and serves `web/dist` at [unsubsweep.vercel.app](https://unsubsweep.vercel.app). The build copies the demo in, so `/demo/` keeps working. `npm run smoke --prefix web` checks every page in a headless browser.
+- **Website:** Vercel builds [`web/`](web/) (`npm run build --prefix web`) and serves `web/dist` at [unsubsweep.vercel.app](https://unsubsweep.vercel.app). The build copies the demo in, so `/demo/` keeps working. `npm run smoke --prefix web` checks every page in a headless browser. Optional website-only env vars, set per Vercel environment (see [`web/.env.example`](web/.env.example)): `VITE_SENTRY_DSN` (Sentry errors and 10% of traces) and `VITE_CLARITY_PROJECT_ID` (Microsoft Clarity). Unset, neither SDK loads; both load in production builds only. The extension uses neither and still makes no network requests of its own.
 - **Launch posts:** [`docs/launch.md`](docs/launch.md).
 
 ## Manual test on real Gmail
