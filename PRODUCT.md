@@ -34,7 +34,7 @@ It never gets access to the inbox. Other bulk-unsubscribe tools ask to read your
 - Pro (in development, not released): AI recommendations for senders never opened, sender categories, rules in plain English, newsletter digest. It will use Google sign-in and the Gmail API inside the browser, opt-in. The site must label every Pro mention "In development".
 - Later: a local MCP server, a Claude Skill and a Claude Code plugin.
 - Not affiliated with Google. "Gmail" may only be used descriptively ("for Gmail").
-- Undecided: final domain (`unsubie.com` not registered), Chrome Web Store URL, Pro pricing.
+- Undecided: buying `unsubie.com` (not registered; the site lives at `unsubie.tahmid.space`), Chrome Web Store URL, Pro pricing.
 
 ## Brand Commitments
 

@@ -59,7 +59,7 @@ Unsubie is not affiliated with or endorsed by Google. Gmail is a trademark of Go
   - Tick all three certifications: not sold to third parties, not used for unrelated purposes, not used for creditworthiness or lending.
   - If a free-text box is offered: "Read only in the user's own browser tab while a run is going, to find and press Unsubscribe. Never stored, never transmitted."
   - Edge Partner Center asks the same question; give the same answer there.
-- **Privacy policy URL:** `https://unsubie.vercel.app/privacy` (live). Switch to `https://unsubie.com/privacy` once the domain points at the Vercel project.
+- **Privacy policy URL:** `https://unsubie.tahmid.space/privacy` (live).
 
 ## Account
 

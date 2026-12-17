@@ -5,7 +5,7 @@ import { defineConfig } from "vite";
 const here = (p: string) => resolve(import.meta.dirname, p);
 const partial = (name: string) => readFileSync(here(`src/partials/${name}.html`), "utf8");
 
-const SITE = "https://unsubie.vercel.app";
+const SITE = "https://unsubie.tahmid.space";
 
 // Canonical URL and share tags for every page, built from its own title and description.
 function seo(html: string, path: string): string {

@@ -13,12 +13,12 @@
 [![CodeQL](https://github.com/tahmidbintaslim/unsubie/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/tahmidbintaslim/unsubie/actions/workflows/codeql.yml)
 [![License: MIT](https://img.shields.io/github/license/tahmidbintaslim/unsubie)](LICENSE)
 [![Last commit](https://img.shields.io/github/last-commit/tahmidbintaslim/unsubie/main)](https://github.com/tahmidbintaslim/unsubie/commits/main)
-[![Demo](https://img.shields.io/badge/demo-stand--in%20page-0b5fff)](https://unsubie.vercel.app/demo/)
+[![Demo](https://img.shields.io/badge/demo-stand--in%20page-0b5fff)](https://unsubie.tahmid.space/demo/)
 [![GitHub stars](https://img.shields.io/github/stars/tahmidbintaslim/unsubie?style=flat)](https://github.com/tahmidbintaslim/unsubie/stargazers)
 
 **Unsubie** is a Chrome extension (Manifest V3) that works through Gmail's Manage subscriptions page for you: it clicks Unsubscribe for each sender and confirms Gmail's dialog. It uses no Gmail API, no OAuth and no server; it clicks in the Gmail tab you already have open.
 
-**Status: preparing v1 for the Chrome Web Store.** It is tested against a hand-written stand-in for Gmail's page, not yet on a live Gmail account. Until the listing is live, install it with Load unpacked. Website, docs and privacy policy: [unsubie.vercel.app](https://unsubie.vercel.app) (source in [`web/`](web/)).
+**Status: preparing v1 for the Chrome Web Store.** It is tested against a hand-written stand-in for Gmail's page, not yet on a live Gmail account. Until the listing is live, install it with Load unpacked. Website, docs and privacy policy: [unsubie.tahmid.space](https://unsubie.tahmid.space) (source in [`web/`](web/)).
 
 ![The Unsubie popup showing "Running: 1 unsubscribed, 0 skipped." next to a stand-in subscriptions list with four senders left](docs/images/demo-running.png)
 
@@ -36,7 +36,7 @@ git clone https://github.com/tahmidbintaslim/unsubie.git
 2. In Gmail, open **Manage subscriptions** (left menu, maybe under **More**).
 3. Click the extension icon, then **Start Unsubscribing**. Press **Stop** at any time.
 
-No `npm install` is needed to use it. To watch it run without Gmail, open the [hosted demo](https://unsubie.vercel.app/demo/) or run `npm run demo`.
+No `npm install` is needed to use it. To watch it run without Gmail, open the [hosted demo](https://unsubie.tahmid.space/demo/) or run `npm run demo`.
 
 ## Contents
 
@@ -202,7 +202,7 @@ A full run, recorded with Playwright from `npm run demo` (15 seconds):
 
 ![A recorded run of the demo: the popup counts each sender as the loop clicks Unsubscribe and confirms the dialog, ending at "Swept: 4 unsubscribed, 1 skipped."](docs/images/demo-run.gif)
 
-Hosted copy: [unsubie.vercel.app/demo/](https://unsubie.vercel.app/demo/) (served by Vercel from `vercel.json`: `/` is the landing page, `/demo/` this demo, `/privacy` the privacy policy). The demo is a stand-in, not Gmail.
+Hosted copy: [unsubie.tahmid.space/demo/](https://unsubie.tahmid.space/demo/) (served by Vercel from `vercel.json`: `/` is the landing page, `/demo/` this demo, `/privacy` the privacy policy). The demo is a stand-in, not Gmail.
 
 The demo is a way to watch the loop, not evidence that it works on real Gmail: it uses the same stand-in markup as the tests.
 
@@ -249,7 +249,7 @@ scripts/package.mjs   Builds the Chrome Web Store zip (npm run package)
 ## Deployment
 
 - **Extension:** `npm run package` writes `dist/unsubie-<version>.zip` (Chrome, Edge, Opera) and `-firefox.zip` with only the shipped files. Per-store steps are in [`docs/submission.md`](docs/submission.md); the copy is in [`docs/store-listing.md`](docs/store-listing.md). The name uses "for Gmail" only, per Google's branding rules.
-- **Website:** Vercel builds [`web/`](web/) (`npm run build --prefix web`) and serves `web/dist` at [unsubie.vercel.app](https://unsubie.vercel.app). The build copies the demo in, so `/demo/` keeps working. `npm run smoke --prefix web` checks every page in a headless browser. Optional website-only env vars, set per Vercel environment (see [`web/.env.example`](web/.env.example)): `VITE_SENTRY_DSN` (Sentry errors and 10% of traces) and `VITE_CLARITY_PROJECT_ID` (Microsoft Clarity). Unset, neither SDK loads; both load in production builds only. The extension uses neither and still makes no network requests of its own.
+- **Website:** Vercel builds [`web/`](web/) (`npm run build --prefix web`) and serves `web/dist` at [unsubie.tahmid.space](https://unsubie.tahmid.space). The build copies the demo in, so `/demo/` keeps working. `npm run smoke --prefix web` checks every page in a headless browser. Optional website-only env vars, set per Vercel environment (see [`web/.env.example`](web/.env.example)): `VITE_SENTRY_DSN` (Sentry errors and 10% of traces) and `VITE_CLARITY_PROJECT_ID` (Microsoft Clarity). Unset, neither SDK loads; both load in production builds only. The extension uses neither and still makes no network requests of its own.
 - **Launch posts:** [`docs/launch.md`](docs/launch.md).
 
 ## Manual test on real Gmail

@@ -3,7 +3,8 @@
   "buildCommand": "npm ci --prefix web && npm run build --prefix web",
   "outputDirectory": "web/dist",
   "redirects": [
-    { "source": "/:path*", "has": [{ "type": "host", "value": "unsubsweep.vercel.app" }], "destination": "https://unsubie.vercel.app/:path*", "permanent": true }
+    { "source": "/:path*", "has": [{ "type": "host", "value": "unsubsweep.vercel.app" }], "destination": "https://unsubie.tahmid.space/:path*", "permanent": true },
+    { "source": "/:path*", "has": [{ "type": "host", "value": "unsubie.vercel.app" }], "destination": "https://unsubie.tahmid.space/:path*", "permanent": true }
   ],
   "rewrites": [
     { "source": "/privacy", "destination": "/privacy.html" },
