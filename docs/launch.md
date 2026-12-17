@@ -32,7 +32,7 @@ Post only after the store listing is live and the real-Gmail checklist in the RE
 
 - **Tagline:** Bulk unsubscribe from Gmail with zero inbox access
 - **Topics:** Productivity, Privacy, Chrome Extensions, Open Source
-- **Thumbnail:** animated mark sweeping an envelope (from `brand/mark.svg`)
+- **Thumbnail:** animated mark: the minus badge pops onto the envelope (from `brand/mark.svg`)
 - **Gallery:** the three store screenshots + the demo GIF
 - **Maker comment:** why (inbox-access tools), how (local clicks on Gmail's own page), the promise (the free core stays zero-access; any future paid AI tier is opt-in and still local).
 

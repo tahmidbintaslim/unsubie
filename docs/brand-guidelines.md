@@ -49,7 +49,7 @@ Figtree Variable, self-hosted. Headings 720–750 weight, tight tracking. Body 1
 
 ## Logo and icon
 
-- The mark is Lucide's broom sweeping Lucide's mail icon, white on a coral (`#F2542D`) rounded square: `brand/mark.svg`.
+- The mark is an envelope with a minus badge, white on a coral (`#F2542D`) rounded square: `brand/mark.svg`. Source: Figma brand file, Unsubie card `logo/unsubsweep@new` (replaced the broom mark, which blurred at 16px).
 - Lockups: `brand/logo.svg` (ink wordmark, light backgrounds) and `brand/logo-dark.svg` (white wordmark, dark backgrounds and photos). The wordmark is outlined Figtree Bold, so the files need no font.
 - Keep clear space of a quarter of the mark's width on every side.
 - Minimum size 16px. Don't recolour, rotate or crop the tile into a circle.

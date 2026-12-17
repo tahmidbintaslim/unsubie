@@ -1,15 +1,12 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128" width="128" height="128">
-  <!-- Unsubie mark: Lucide's broom sweeping a Lucide mail icon, white on a coral tile. -->
-  <rect width="128" height="128" rx="30" fill="#F2542D"/>
-  <g fill="none" stroke="#FFFFFF" stroke-linecap="round" stroke-linejoin="round" transform="translate(16 18) scale(4)">
-    <g stroke-width="4.6" transform="translate(-0.6 -1.4) scale(0.44)">
-      <rect x="2" y="4" width="20" height="16" rx="2"/>
-      <path d="m22 7-8.991 5.727a2 2 0 0 1-2.009 0L2 7"/>
+  <!-- Unsubie mark: an envelope with a minus badge, white on a coral tile. Source: Figma brand file, logo/unsubsweep@new (1:291). -->
+  <g transform="scale(1.33333)">
+    <path d="M75 0H21C9.402 0 0 9.402 0 21V75C0 86.598 9.402 96 21 96H75C86.598 96 96 86.598 96 75V21C96 9.402 86.598 0 75 0Z" fill="#F2542D"/>
+    <g fill="none" stroke="#FFFFFF" stroke-width="7.5" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M22.5 24H67.5C71.642 24 75 27.358 75 31.5V58.5C75 62.642 71.642 66 67.5 66H22.5C18.358 66 15 62.642 15 58.5V31.5C15 27.358 18.358 24 22.5 24Z"/>
+      <path d="M18 30L45 49.5L72 30"/>
     </g>
-    <g stroke-width="2.2">
-      <path d="M13.5 10.5 22 2"/>
-      <path d="M14.734 13.841a2 2 0 0 0-.314-2.42L12.58 9.58a2 2 0 0 0-2.421-.314l-7.657 4.461A1 1 0 0 0 2.3 15.3l6.403 6.403a1 1 0 0 0 1.571-.204z" fill="#FFFFFF"/>
-      <path d="m5 18 2-2M7.699 10.7l5.602 5.601" stroke="#F2542D" stroke-width="1.6"/>
-    </g>
+    <circle cx="69" cy="67.5" r="18" fill="#FFFFFF" stroke="#F2542D" stroke-width="6"/>
+    <path d="M60 67.5H78" stroke="#F2542D" stroke-width="7.5" stroke-linecap="round"/>
   </g>
 </svg>
