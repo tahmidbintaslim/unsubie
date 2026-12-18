@@ -8,17 +8,17 @@ web
 
 ## Users
 
-Everyday Gmail users on a desktop Chrome browser, not technical, whose inbox is buried under newsletters and promotions they never chose to keep. They arrive at the website from the Chrome Web Store, a search, or a shared link. Their job on the site is to understand what UnsubSweep does within seconds, believe it is safe, and install the free extension.
+Everyday Gmail users on a desktop Chrome browser, not technical, whose inbox is buried under newsletters and promotions they never chose to keep. They arrive at the website from the Chrome Web Store, a search, or a shared link. Their job on the site is to understand what Unsubie does within seconds, believe it is safe, and install the free extension.
 
 Secondary: privacy-minded and technical readers who want to verify the zero-access claim before installing, and people curious about the planned Pro version.
 
 ## Product Purpose
 
-UnsubSweep is a free Chrome extension that unsubscribes a person from many Gmail senders in one go. It presses Unsubscribe for each sender on Gmail's own Manage subscriptions page and confirms Gmail's dialog. Success for the website is an install by someone who understood what will happen when they press Start.
+Unsubie is a free Chrome extension that unsubscribes a person from many Gmail senders in one go. It presses Unsubscribe for each sender on Gmail's own Manage subscriptions page and confirms Gmail's dialog. Success for the website is an install by someone who understood what will happen when they press Start.
 
 ## Positioning
 
-It never gets access to the inbox. Other bulk-unsubscribe tools ask to read your mail through Google sign-in and process it on their servers. UnsubSweep has no sign-in, no server and no data collection; it clicks in the Gmail tab the person already has open, using two permissions (`activeTab`, `scripting`).
+It never gets access to the inbox. Other bulk-unsubscribe tools ask to read your mail through Google sign-in and process it on their servers. Unsubie has no sign-in, no server and no data collection; it clicks in the Gmail tab the person already has open, using two permissions (`activeTab`, `scripting`).
 
 ## Operating Context
 
@@ -34,11 +34,11 @@ It never gets access to the inbox. Other bulk-unsubscribe tools ask to read your
 - Pro (in development, not released): AI recommendations for senders never opened, sender categories, rules in plain English, newsletter digest. It will use Google sign-in and the Gmail API inside the browser, opt-in. The site must label every Pro mention "In development".
 - Later: a local MCP server, a Claude Skill and a Claude Code plugin.
 - Not affiliated with Google. "Gmail" may only be used descriptively ("for Gmail").
-- Undecided: final domain (`unsubsweep.com` not registered), Chrome Web Store URL, Pro pricing.
+- Undecided: buying `unsubie.com` (not registered; the site lives at `unsubie.tahmid.space`), Chrome Web Store URL, Pro pricing.
 
 ## Brand Commitments
 
-- Name: UnsubSweep.
+- Name: Unsubie.
 - The owner has said nothing visual is fixed: icon, colors and type may all change. A new icon means regenerating the extension's icons and store assets too.
 - Voice: plain, friendly, honest about limits. No hype, no fake urgency.
 

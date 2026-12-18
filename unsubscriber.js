@@ -280,7 +280,7 @@
         }
       } catch (error) {
         end("error");
-        console.error("UnsubSweep stopped:", error);
+        console.error("Unsubie stopped:", error);
       } finally {
         doc.removeEventListener("click", guardClicks, { capture: true });
         win.removeEventListener("hashchange", onHashChange);

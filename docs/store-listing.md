@@ -1,10 +1,10 @@
-# Store listing: UnsubSweep
+# Store listing: Unsubie
 
-Paste these fields into each store's dashboard (Chrome, Edge, Opera, Firefox); per-store steps are in [`submission.md`](submission.md). Package: `npm run package` → `dist/unsubsweep-<version>.zip`.
+Paste these fields into each store's dashboard (Chrome, Edge, Opera, Firefox); per-store steps are in [`submission.md`](submission.md). Package: `npm run package` → `dist/unsubie-<version>.zip`.
 
 ## Name
 
-`UnsubSweep: Bulk Unsubscribe for Gmail™` (same as `manifest.json`). Google's branding rules want "for" plus ™ when a name refers to a Google product: https://developer.chrome.com/docs/webstore/branding
+`Unsubie: Bulk Unsubscribe for Gmail™` (same as `manifest.json`). Google's branding rules want "for" plus ™ when a name refers to a Google product: https://developer.chrome.com/docs/webstore/branding
 
 ## Summary
 
@@ -24,13 +24,13 @@ Productivity (Workflow & Planning). English.
 ```
 Clean out newsletters without handing your inbox to anyone.
 
-UnsubSweep works through Gmail's own "Manage subscriptions" page for you. Press Start and it unsubscribes from each sender in turn, confirming Gmail's dialog, right in the Gmail tab you already have open. No sign-in, no Google API access, no servers, no tracking.
+Unsubie works through Gmail's own "Manage subscriptions" page for you. Press Start and it unsubscribes from each sender in turn, confirming Gmail's dialog, right in the Gmail tab you already have open. No sign-in, no Google API access, no servers, no tracking.
 
-Most unsubscribe tools ask for full read access to your email and process it on their servers. UnsubSweep does the clicks you would make yourself, locally, and nothing more.
+Most unsubscribe tools ask for full read access to your email and process it on their servers. Unsubie does the clicks you would make yourself, locally, and nothing more.
 
 HOW IT WORKS
 1. In Gmail on your computer, open "Manage subscriptions" in the left menu (it may be under "More").
-2. Click the UnsubSweep icon and press "Start sweep".
+2. Click the Unsubie icon and press "Start sweep".
 3. Leave the tab alone while it runs. Press Stop at any time.
 
 WHAT IT DOES
@@ -41,11 +41,11 @@ WHAT IT DOES
 PRIVACY
 • Two permissions: activeTab and scripting. No access to any site until you open the popup on Gmail and press Start.
 • Never opens, reads, moves or deletes your email.
-• No network requests of its own, no storage, no analytics. The optional Go to website setting opens the sender's own page in a new tab, as Gmail's button does. The source is open: github.com/tahmidbintaslim/gmail-auto-unsubscribe
+• No network requests of its own, no storage, no analytics. The optional Go to website setting opens the sender's own page in a new tab, as Gmail's button does. The source is open: github.com/tahmidbintaslim/unsubie
 
 There is no undo: a run unsubscribes from every sender on the page. Works with Gmail's English interface.
 
-UnsubSweep is not affiliated with or endorsed by Google. Gmail is a trademark of Google LLC. Use of this trademark is subject to Google Permissions.
+Unsubie is not affiliated with or endorsed by Google. Gmail is a trademark of Google LLC. Use of this trademark is subject to Google Permissions.
 ```
 
 ## Privacy practices tab
@@ -59,7 +59,7 @@ UnsubSweep is not affiliated with or endorsed by Google. Gmail is a trademark of
   - Tick all three certifications: not sold to third parties, not used for unrelated purposes, not used for creditworthiness or lending.
   - If a free-text box is offered: "Read only in the user's own browser tab while a run is going, to find and press Unsubscribe. Never stored, never transmitted."
   - Edge Partner Center asks the same question; give the same answer there.
-- **Privacy policy URL:** `https://unsubsweep.vercel.app/privacy` (live). Switch to `https://unsubsweep.com/privacy` once the domain points at the Vercel project.
+- **Privacy policy URL:** `https://unsubie.tahmid.space/privacy` (live).
 
 ## Account
 

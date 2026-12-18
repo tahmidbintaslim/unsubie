@@ -1,4 +1,4 @@
-/* UnsubSweep site. One bright, airy system: white ground, warm glow, plum ink, big colour panels.
+/* Unsubie site. One bright, airy system: white ground, warm glow, plum ink, big colour panels.
    The font is self-hosted; nothing loads from a third party. */
 @import "@fontsource-variable/figtree/index.css";
 
@@ -221,6 +221,7 @@ h2 .badge, h3 .badge { margin-left: 10px; }
 .toc a:hover { color: var(--coral-ink); }
 @media (min-width: 900px) { .docs { grid-template-columns: 220px minmax(0, 1fr); } .toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; } }
 .prose { min-width: 0; max-width: 720px; }
+.prose a { overflow-wrap: anywhere; } /* long URLs as link text must wrap on phones */
 .prose h2 { font-size: 1.7rem; margin: 2em 0 0.6em; scroll-margin-top: 20px; }
 .prose h2:first-child { margin-top: 0; }
 .prose li { margin-bottom: 0.45em; }

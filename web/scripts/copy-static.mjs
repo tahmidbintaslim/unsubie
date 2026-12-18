@@ -31,4 +31,4 @@ for (const path of [
 execFileSync(process.execPath, [join(repo, "scripts/package.mjs")], { stdio: "inherit" });
 const { version } = JSON.parse(readFileSync(join(repo, "manifest.json"), "utf8"));
 mkdirSync(join(dist, "download"), { recursive: true });
-cpSync(join(repo, "dist", `unsubsweep-${version}.zip`), join(dist, "download/unsubsweep.zip"));
+cpSync(join(repo, "dist", `unsubie-${version}.zip`), join(dist, "download/unsubie.zip"));
