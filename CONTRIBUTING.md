@@ -13,8 +13,8 @@ Thanks for taking the time to help. This extension is a prototype, so small, foc
 You need Node.js 22 (22.13 or later) or 24, with npm, and Chrome for the manual test.
 
 ```bash
-git clone https://github.com/tahmidbintaslim/gmail-auto-unsubscribe.git
-cd gmail-auto-unsubscribe
+git clone https://github.com/tahmidbintaslim/unsubie.git
+cd unsubie
 npm ci
 ```
 
