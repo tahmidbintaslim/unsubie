@@ -6,9 +6,11 @@
   const { preview, matches, runSelection, MAX_SENDERS } = globalThis.GmailUnsubscriber;
   let pending = null;
   let run = null;
-  let state = { phase: "idle", message: "Load senders to select the ones you want to leave." };
+  const sessionId = crypto.randomUUID();
+  let revision = 0;
+  let state = { sessionId, revision, phase: "idle", message: "Load senders to select the ones you want to leave." };
   const publish = (next) => {
-    state = next;
+    state = { ...next, sessionId, revision: ++revision };
     try {
       if (chrome.runtime.id) {
         chrome.runtime.sendMessage({ type: "UNSUBIE_PROGRESS", state }).catch(() => {});

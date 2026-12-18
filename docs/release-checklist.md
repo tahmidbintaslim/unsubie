@@ -8,3 +8,5 @@ The site is preview-only. Do not publish a Store download or Product Hunt launch
 4. Check the preview on the actual Vercel build. Verify the two legacy-host redirects, policy URL, restrictive headers and no public ZIP. Confirm iOS/Android site-only copy; don't claim desktop browser support that hasn't been verified.
 5. Re-record the demo and Store screenshots; replace the old all-sender assets in the Store listing and Product Hunt draft. Verify Figma file naming and current artwork independently.
 6. Keep experimental Pro unpublished. Review OAuth/data disclosures, sender revisit logic, consent for external actions and residual dependency advisories before a separate release.
+
+Developer-only browser test: run `node test/browser/selection.cjs` with Playwright installed (or set `PLAYWRIGHT_MODULE` to the runner path). This drives the real popup and content scripts in Chromium with a fully intercepted synthetic page; it does not contact Gmail.

@@ -1,5 +1,8 @@
 # Store submission: Unsubie v1
 
+> Release gate: do not submit this build until the [release checklist](release-checklist.md) passes. The previous all-sender screenshots are obsolete; capture the updated extension with a disposable account and no private data. The website simulation is not a substitute for live Gmail verification.
+
+
 Checked against each store's published rules on 17 November 2026. The source for each rule is linked so you can recheck before submitting, because stores change their rules.
 
 Every store needs you to sign in, accept its developer agreement and press Submit, so these steps are done by hand. The listing copy is in [`store-listing.md`](store-listing.md). Images are in [`store/`](store/) and are rebuilt with `npm run store-assets`.
@@ -21,7 +24,7 @@ npm run package
 
 1. **Run it once on a real Gmail account.** Load it unpacked, open Manage subscriptions, and press Start sweep. Use an account where losing every subscription is fine. So far it has only run on a hand-written copy of the page, and reviewers will run it on real Gmail.
 2. **Take real screenshots while you do that.** Our current screenshots come from the demo, with the Gmail pane labelled as a stand-in. Chrome's rules ask for screenshots that are accurate and full bleed, so 1280×800 captures of the real Manage subscriptions page with the popup open are safer. Blur or crop out your own email address. Save them over `docs/store/screenshot-*.png`.
-3. **Check that https://unsubie.vercel.app/privacy loads.** Every store asks for this policy. It names every browser the extension ships to, which Edge requires.
+3. **Check that https://unsubie.tahmid.space/privacy loads.** Every store asks for this policy. It names every browser the extension ships to, which Edge requires.
 4. **Have a support contact ready.** Edge and Firefox ask for one. The GitHub issues page works; a support email address is better.
 
 ## What every store asks about data
@@ -104,5 +107,5 @@ Policies: https://extensionworkshop.com/documentation/publish/add-on-policies/ (
 ## After a listing is live
 
 1. Send the store URL so the site's "Get Unsubie" buttons (`web/index.html`, `web/src/partials/header.html`) and the store-link FAQ answer point to it.
-2. Add the site to Google Search Console and submit `https://unsubie.vercel.app/sitemap.xml`.
+2. Add the site to Google Search Console and submit `https://unsubie.tahmid.space/sitemap.xml`.
 3. Post the launch copy in [`launch.md`](launch.md): Show HN first (a weekday morning, US time), then X and Reddit, then Product Hunt on a separate day.

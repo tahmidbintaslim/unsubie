@@ -14,6 +14,8 @@ let token = null;
 let entries = [];
 let chosen = [];
 let busy = false;
+let sessionId = null;
+let revision = -1;
 
 const activeTab = async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
 const gmailTab = (tab) => {
@@ -21,8 +23,17 @@ const gmailTab = (tab) => {
   catch { return false; }
 };
 const send = (action, fields = {}) => chrome.tabs.sendMessage(tabId, { action, ...fields }, { frameId: 0 });
-const show = (state) => {
-  if (!state) return;
+const show = (state, { allowNewSession = false } = {}) => {
+  if (!state || !state.sessionId || !Number.isInteger(state.revision)) return;
+  if (sessionId !== state.sessionId) {
+    if (!allowNewSession) return;
+    sessionId = state.sessionId;
+    revision = -1;
+  }
+  // Runtime progress and sendMessage replies arrive independently. A fast
+  // result can beat the acknowledgement from the same confirmation.
+  if (state.revision < revision) return;
+  revision = state.revision;
   status.textContent = state.message;
   stop.hidden = state.phase !== "running";
   load.disabled = !stop.hidden;
@@ -61,7 +72,7 @@ load.addEventListener("click", async () => {
     tabId = tab.id;
     await chrome.scripting.executeScript({ target: { tabId, frameIds: [0] }, files: ["unsubscriber.js", "content.js"] });
     const response = await send("PREVIEW");
-    show(response?.state);
+    show(response?.state, { allowNewSession: true });
     if (!response?.token) {
       status.textContent = response?.message || "Couldn’t verify senders. No requests were sent.";
       return;
@@ -154,6 +165,6 @@ stop.addEventListener("click", async () => {
     if (!gmailTab(tab) || busy) return;
     tabId = tab.id;
     const response = await send("STATUS");
-    if (!busy) show(response?.state);
+    if (!busy) show(response?.state, { allowNewSession: true });
   } catch { /* First open, before injection. */ }
 })();
