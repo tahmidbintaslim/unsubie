@@ -1,85 +1,159 @@
-const statusEl = document.getElementById("status");
-const allowWebsitesEl = document.getElementById("allowWebsites");
-const startBtn = document.getElementById("startBtn");
-const { describeState } = globalThis.GmailUnsubscriber;
+const el = (id) => document.getElementById(id);
+const load = el("loadBtn");
+const selection = el("selection");
+const review = el("review");
+const reviewBtn = el("reviewBtn");
+const confirm = el("confirmBtn");
+const stop = el("stopBtn");
+const status = el("status");
+const results = el("results");
+const { isGmailView } = globalThis.GmailUnsubscriber;
 
-// Injected in this order on Start. Opening the popup grants activeTab for
-// the tab it was opened on, so the extension needs no install-time host
-// access and never runs on a tab the user did not pick.
-const SCRIPT_FILES = ["unsubscriber.js", "content.js"];
+let tabId = null;
+let token = null;
+let entries = [];
+let chosen = [];
+let busy = false;
 
-const isGmailUrl = (url) => {
-  try {
-    return new URL(url).hostname === "mail.google.com";
-  } catch {
-    return false;
-  }
+const activeTab = async () => (await chrome.tabs.query({ active: true, currentWindow: true }))[0];
+const gmailTab = (tab) => {
+  try { return Number.isInteger(tab.id) && isGmailView(new URL(tab.url)); }
+  catch { return false; }
 };
-
-// tab.url is only visible because opening the popup grants activeTab.
-const getGmailTab = async () => {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  return tab && isGmailUrl(tab.url) ? tab : null;
-};
-
-// Resolves to null when nothing in the tab answers (not injected yet).
-const sendToTab = async (tabId, message) => {
-  try {
-    return await chrome.tabs.sendMessage(tabId, message);
-  } catch {
-    return null;
-  }
-};
-
-let gmailTabId = null;
-
+const send = (action, fields = {}) => chrome.tabs.sendMessage(tabId, { action, ...fields }, { frameId: 0 });
 const show = (state) => {
-  statusEl.textContent = describeState(state);
-  // A second Start during a run would do nothing useful; make that visible.
-  startBtn.disabled = state?.phase === "running";
+  if (!state) return;
+  status.textContent = state.message;
+  stop.hidden = state.phase !== "running";
+  load.disabled = !stop.hidden;
+  if (state.results) {
+    results.replaceChildren(...state.results.map(({ label, id, outcome }) => {
+      const item = document.createElement("li");
+      item.textContent = `${label === id ? id : `${label} (${id})`}: ${outcome}`;
+      return item;
+    }));
+    results.hidden = false;
+  }
+};
+const sync = () => {
+  chosen = [...selection.querySelectorAll("input:checked")].map((input) => input.value);
+  reviewBtn.disabled = chosen.length === 0;
+  reviewBtn.textContent = chosen.length ? `Review ${chosen.length} selected` : "Review selection";
 };
 
-// A run keeps going after the popup closes. Reopening it shows the counts.
-chrome.runtime.onMessage.addListener((msg, sender) => {
-  if (msg?.type === "PROGRESS" && sender.tab?.id === gmailTabId) show(msg.state);
+chrome.runtime.onMessage.addListener((message, sender) => {
+  if (message?.type === "UNSUBIE_PROGRESS" && sender.id === chrome.runtime.id && sender.tab?.id === tabId && sender.frameId === 0) show(message.state);
 });
 
-const init = async () => {
-  const tab = await getGmailTab();
-  if (!tab) return;
-  gmailTabId = tab.id;
-  const res = await sendToTab(tab.id, { action: "STATUS" });
-  if (res?.state && res.state.phase !== "idle") show(res.state);
-};
-
-startBtn.addEventListener("click", async () => {
-  const tab = await getGmailTab();
-  if (!tab) {
-    statusEl.textContent = "Open Gmail first.";
-    return;
-  }
-  gmailTabId = tab.id;
+load.addEventListener("click", async () => {
+  if (busy) return;
+  busy = true;
+  load.disabled = true;
+  selection.hidden = review.hidden = results.hidden = true;
+  token = null;
+  status.textContent = "Loading senders…";
   try {
-    await chrome.scripting.executeScript({ target: { tabId: tab.id }, files: SCRIPT_FILES });
+    const tab = await activeTab();
+    if (!gmailTab(tab)) {
+      status.textContent = "Open Manage subscriptions in English-language desktop Gmail.";
+      return;
+    }
+    tabId = tab.id;
+    await chrome.scripting.executeScript({ target: { tabId, frameIds: [0] }, files: ["unsubscriber.js", "content.js"] });
+    const response = await send("PREVIEW");
+    show(response?.state);
+    if (!response?.token) {
+      status.textContent = response?.message || "Couldn’t verify senders. No requests were sent.";
+      return;
+    }
+    token = response.token;
+    entries = response.entries;
+    el("senders").replaceChildren(...entries.map(({ id, label }) => {
+      const row = document.createElement("label");
+      row.className = "option";
+      const input = document.createElement("input");
+      input.type = "checkbox";
+      input.value = id;
+      const name = document.createElement("span");
+      name.textContent = label;
+      if (label !== id) {
+        const address = document.createElement("small");
+        address.textContent = id;
+        name.append(address);
+      }
+      row.append(input, name);
+      return row;
+    }));
+    selection.hidden = false;
+    sync();
+    status.textContent = `${entries.length} verified senders shown. Nothing is selected by default.`;
+    el("senders").querySelector("input")?.focus();
   } catch {
-    statusEl.textContent = "Could not run on this tab. Reload Gmail and try again.";
-    return;
+    status.textContent = "Couldn’t load senders. Reload Gmail and try again.";
+  } finally {
+    busy = false;
+    load.disabled = !stop.hidden;
   }
-  statusEl.textContent = "Starting...";
-  const res = await sendToTab(tab.id, { action: "START", allowWebsites: allowWebsitesEl.checked });
-  if (res?.state) show(res.state);
-  else statusEl.textContent = "Reload Gmail and try again.";
 });
 
-document.getElementById("stopBtn").addEventListener("click", async () => {
-  const tab = await getGmailTab();
-  if (!tab) {
-    statusEl.textContent = "Open Gmail first.";
-    return;
+selection.addEventListener("change", sync);
+reviewBtn.addEventListener("click", () => {
+  if (!chosen.length || !token) return;
+  el("reviewNames").replaceChildren(...chosen.map((id) => {
+    const item = document.createElement("li");
+    const { label } = entries.find((entry) => entry.id === id);
+    item.textContent = label === id ? id : `${label} (${id})`;
+    return item;
+  }));
+  confirm.textContent = `Send ${chosen.length} unsubscribe ${chosen.length === 1 ? "request" : "requests"}`;
+  selection.hidden = true;
+  review.hidden = false;
+  el("reviewTitle").focus();
+});
+el("backBtn").addEventListener("click", () => {
+  review.hidden = true;
+  selection.hidden = false;
+  reviewBtn.focus();
+});
+confirm.addEventListener("click", async () => {
+  if (!token || busy) return;
+  busy = true;
+  const approval = token;
+  token = null;
+  load.disabled = true;
+  confirm.disabled = true;
+  try {
+    const tab = await activeTab();
+    if (!gmailTab(tab) || tab.id !== tabId) {
+      status.textContent = "The active tab changed. Reload senders.";
+      return;
+    }
+    const response = await send("CONFIRM", { token: approval, ids: chosen });
+    show(response?.state);
+    if (response?.message || !response) status.textContent = response?.message || "Couldn’t verify the run. Check Gmail before retrying.";
+  } catch {
+    status.textContent = "Lost contact with the Gmail tab. Check Gmail before retrying.";
+  } finally {
+    busy = false;
+    confirm.disabled = false;
+    review.hidden = true;
+    load.disabled = !stop.hidden;
+    (stop.hidden ? load : stop).focus();
   }
-  const res = await sendToTab(tab.id, { action: "STOP" });
-  if (res?.state) show(res.state);
-  else statusEl.textContent = "Not running.";
 });
 
-init();
+stop.addEventListener("click", async () => {
+  try { show((await send("STOP"))?.state); }
+  catch { status.textContent = "Couldn’t reach the original Gmail tab. Close that tab to prevent further actions."; }
+  if (stop.hidden) load.focus();
+});
+
+(async () => {
+  try {
+    const tab = await activeTab();
+    if (!gmailTab(tab) || busy) return;
+    tabId = tab.id;
+    const response = await send("STATUS");
+    if (!busy) show(response?.state);
+  } catch { /* First open, before injection. */ }
+})();

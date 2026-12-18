@@ -7,8 +7,8 @@ Reader: an everyday Gmail user, mildly annoyed by newsletters, cautious about gi
 | Element | Before | Now | Why |
 |---|---|---|---|
 | Headline | Bulk unsubscribe from Gmail. Without giving anyone your inbox. | Unsubscribe from every newsletter in one click | Says the outcome first, in the reader's words. "Bulk" is jargon. |
-| Sub-headline | UnsubSweep presses Unsubscribe on Gmail's own Manage subscriptions page, sender after sender… | UnsubSweep clears your Gmail subscriptions for you. It's free, and it never reads your email. | One sentence: what, price, safety. |
-| Primary button | Install free from GitHub / Get UnsubSweep | Install UnsubSweep free | Starts with a verb, names the outcome, says it's free. "GitHub" means nothing to this reader. |
+| Sub-headline | Unsubie presses Unsubscribe on Gmail's own Manage subscriptions page, sender after sender… | Unsubie clears your Gmail subscriptions for you. It's free, and it never reads your email. | One sentence: what, price, safety. |
+| Primary button | Install free from GitHub / Get Unsubie | Install Unsubie free | Starts with a verb, names the outcome, says it's free. "GitHub" means nothing to this reader. |
 | Header button | Get it free | Install free | Same verb as the main button. |
 | Under the button | Open source. Two permissions. The Chrome Web Store listing is on its way. | For Chrome on a computer. Takes about a minute to install. | Sets expectations: device and effort. |
 | Steps heading | Three steps. The third is a cup of tea. | Three steps, about a minute | Tells the reader the effort, no joke to decode. |

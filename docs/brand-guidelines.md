@@ -1,8 +1,8 @@
-# UnsubSweep Brand Guidelines
+# Unsubie Brand Guidelines
 
 ## What the brand stands for
 
-UnsubSweep gets you out of every newsletter in Gmail with one click, and it never gets access to your inbox. The brand is plain, friendly and honest about limits.
+Unsubie gets you out of every newsletter in Gmail with one click, and it never gets access to your inbox. The brand is plain, friendly and honest about limits.
 
 ## Voice
 
@@ -53,9 +53,9 @@ Figtree Variable, self-hosted. Headings 720–750 weight, tight tracking. Body 1
 - Lockups: `brand/logo.svg` (ink wordmark, light backgrounds) and `brand/logo-dark.svg` (white wordmark, dark backgrounds and photos). The wordmark is outlined Figtree Bold, so the files need no font.
 - Keep clear space of a quarter of the mark's width on every side.
 - Minimum size 16px. Don't recolour, rotate or crop the tile into a circle.
-- The wordmark is "UnsubSweep", one word, capital U and S.
+- The wordmark is "Unsubie", one word, capital U and S.
 - The extension icons and store images are generated from these files: `npm run icons`, then `npm run store-assets`.
-- Figma: [UnsubSweep Brand](https://www.figma.com/design/7QB9fAbGDQAbgUtEZ9jtc8) has the brand board, logo and icon components, colour variables and Figtree text styles. The SVGs in `brand/` stay the source of truth for code.
+- Figma: [Unsubie Brand](https://www.figma.com/design/7QB9fAbGDQAbgUtEZ9jtc8) has the brand board, logo and icon components, colour variables and Figtree text styles. The SVGs in `brand/` stay the source of truth for code.
 
 ## Icons
 

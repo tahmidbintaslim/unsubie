@@ -1,76 +1,29 @@
-# Store listing: UnsubSweep
+# Store listing: Unsubie
 
-Paste these fields into each store's dashboard (Chrome, Edge, Opera, Firefox); per-store steps are in [`submission.md`](submission.md). Package: `npm run package` → `dist/unsubsweep-<version>.zip`.
+Draft for review after live disposable-account QA. Do not upload or publish yet. Existing screenshots show an obsolete all-sender workflow and must be regenerated.
 
 ## Name
 
-`UnsubSweep: Bulk Unsubscribe for Gmail™` (same as `manifest.json`). Google's branding rules want "for" plus ™ when a name refers to a Google product: https://developer.chrome.com/docs/webstore/branding
+`Unsubie: Bulk Unsubscribe for Gmail™`
 
 ## Summary
 
-The summary must match `manifest.json` `description` (a test checks both).
-
 ```
 <!-- summary -->
-Bulk unsubscribe from Gmail newsletters in one click. Runs in your browser: no inbox access, no servers, no data.
+Choose which Gmail newsletters to leave. Review the selected senders before sending unsubscribe requests.
 ```
-
-## Category and language
-
-Productivity (Workflow & Planning). English.
 
 ## Detailed description
 
-```
-Clean out newsletters without handing your inbox to anyone.
+In English-language desktop Gmail, open Manage subscriptions and load senders in Unsubie. Check only the addresses you want to leave. Review the selection, then confirm the exact number of requests.
 
-UnsubSweep works through Gmail's own "Manage subscriptions" page for you. Press Start and it unsubscribes from each sender in turn, confirming Gmail's dialog, right in the Gmail tab you already have open. No sign-in, no Google API access, no servers, no tracking.
+Unsubie stops if it can’t match Gmail’s confirmation to the selected sender. You can stop a batch, but requests already sent can’t be undone. Results distinguish requests sent, senders needing manual action, and senders not processed.
 
-Most unsubscribe tools ask for full read access to your email and process it on their servers. UnsubSweep does the clicks you would make yourself, locally, and nothing more.
+Unsubie is not affiliated with Google. Gmail is a trademark of Google LLC.
 
-HOW IT WORKS
-1. In Gmail on your computer, open "Manage subscriptions" in the left menu (it may be under "More").
-2. Click the UnsubSweep icon and press "Start sweep".
-3. Leave the tab alone while it runs. Press Stop at any time.
+## Privacy practices
 
-WHAT IT DOES
-• Unsubscribes from each sender on the page, one at a time, and confirms Gmail's one-click Unsubscribe dialog.
-• Skips senders without one-click unsubscribe. Optional: open their "Go to website" page instead (off by default, at most 5 per run).
-• Shows live counts. Stops by itself if you leave the page, after 250 senders, or if a dialog misbehaves.
-
-PRIVACY
-• Two permissions: activeTab and scripting. No access to any site until you open the popup on Gmail and press Start.
-• Never opens, reads, moves or deletes your email.
-• No network requests of its own, no storage, no analytics. The optional Go to website setting opens the sender's own page in a new tab, as Gmail's button does. The source is open: github.com/tahmidbintaslim/gmail-auto-unsubscribe
-
-There is no undo: a run unsubscribes from every sender on the page. Works with Gmail's English interface.
-
-UnsubSweep is not affiliated with or endorsed by Google. Gmail is a trademark of Google LLC. Use of this trademark is subject to Google Permissions.
-```
-
-## Privacy practices tab
-
-- **Single purpose:** On Gmail's Manage subscriptions page, clicks Unsubscribe for each sender in turn and confirms Gmail's dialog, after the user presses Start.
-- **`activeTab` justification:** Gives the extension access to the Gmail tab the user opened the popup from, only when they open it, so it can check the page is Manage subscriptions and run there. It has no access to any other tab or site.
-- **`scripting` justification:** Injects the extension's own two script files (`unsubscriber.js`, `content.js`) into that tab when the user presses Start. No remote code; nothing runs before Start.
-- **Remote code:** No, I am not using remote code.
-- **Data usage:** Google counts data handled only on the device as user data too (https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), so disclose what it reads:
-  - Tick **Website content** (it reads the Manage subscriptions page) and **Personally identifiable information** (that page shows sender names and email addresses).
-  - Tick all three certifications: not sold to third parties, not used for unrelated purposes, not used for creditworthiness or lending.
-  - If a free-text box is offered: "Read only in the user's own browser tab while a run is going, to find and press Unsubscribe. Never stored, never transmitted."
-  - Edge Partner Center asks the same question; give the same answer there.
-- **Privacy policy URL:** `https://unsubsweep.vercel.app/privacy` (live). Switch to `https://unsubsweep.com/privacy` once the domain points at the Vercel project.
-
-## Account
-
-- Trader status: **non-trader** (free, no monetization). Switch to trader before any paid tier ships (spec §4).
-
-## Assets
-
-| Asset | Size | Source |
-|---|---|---|
-| Store icon | 128×128 | `icons/icon128.png` |
-| Screenshots (3) | 1280×800 | `docs/store/screenshot-1-ready.png`, `screenshot-2-running.png`, `screenshot-3-swept.png` (captured from the demo; the left pane is labelled a stand-in) |
-| Small promo tile | 440×280 | `docs/store/promo-small-440x280.png` |
-| Opera screenshots (3) | 612×408 | `docs/store/opera/*.png` |
-| Edge logo | 300×300 | `docs/store/edge-logo-300.png` |
+- **Single purpose:** Preview selected Gmail subscription senders and send explicitly authorized unsubscribe requests inside Gmail.
+- **Permissions:** `activeTab` identifies the currently selected Gmail tab; `scripting` loads the bundled handler when the user requests a preview.
+- **Data handled locally:** The Gmail account label, sender names and email addresses, and the Manage subscriptions page needed to verify the selection. Treat this as personally identifiable information and website content in the Store disclosure even though it stays in tab memory. No OAuth, remote code, or persistent storage.
+- **Privacy policy:** https://unsubie.tahmid.space/privacy

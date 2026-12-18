@@ -3,48 +3,33 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>UnsubSweep Privacy Policy</title>
-  <meta name="description" content="UnsubSweep collects no data: no servers, no analytics, no storage. Here is exactly what it reads and why.">
+  <title>Unsubie privacy policy</title>
+  <meta name="description" content="What Unsubie reads on Gmail, why it uses that data, and where the data stays.">
   <link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/main.ts"></script>
 </head>
 <body>
   <!--header-->
-
   <main id="main" class="doc-page prose">
     <h1>Privacy policy</h1>
-    <p>Effective 17 November 2026. This policy covers the UnsubSweep browser extension for Microsoft Edge, Chrome, Opera and Firefox.</p>
-
-    <p><strong>In short: UnsubSweep collects no data.</strong> While it runs it reads the Gmail page in your own browser, including sender names and email addresses, and that is where they stay: it stores nothing, sends nothing anywhere, and has no servers, analytics or trackers.</p>
-
-    <h2>What it does</h2>
-    <p>UnsubSweep has one purpose: on Gmail's Manage subscriptions page, it clicks Unsubscribe for each sender in turn and confirms Gmail's dialog, after you press Start.</p>
-
-    <h2>What it reads</h2>
-    <p>Only while a run is going, and only on the Manage subscriptions page of the Gmail tab you started it from, it reads button and link labels, the text of sender rows (sender names and email addresses), the tab's address, and the address of a "Go to website" link it is about to open (only if you turned that option on).</p>
-    <p>It reads these only to find and press the right buttons, inside your browser. It never opens, reads, moves, labels or deletes your email. It does not read cookies, and it holds no password, token or API key.</p>
-
-    <h2>What it stores and sends</h2>
-    <p>Nothing. The run's counts live in memory and disappear when the tab closes. The extension makes no network requests of its own, loads no remote code, and sends us nothing.</p>
-    <p>One exception you control: if you turn on the Go to website option, clicking Gmail's "Go to website" opens the sender's own page in a new tab (at most 5 per run). That page is the sender's, under their privacy policy, and it may know which address it is unsubscribing.</p>
-
+    <p>This policy applies to the Unsubie sender-selection preview. It does not cover the experimental Pro code in the repository, which is not released.</p>
+    <h2>What the extension reads</h2>
+    <p>When you load senders, Unsubie reads the tab URL, the visible Gmail account label (which can include your email address), and sender names, addresses and controls on Gmail’s Manage subscriptions page. During a run it checks the account, page, selected sender and confirmation before clicking. It doesn’t read message bodies or use the Gmail API.</p>
+    <h2>What it retains or sends</h2>
+    <p>The preview and results live in browser memory for that tab. Unsubie doesn’t persist or sync these records, collect analytics from the extension, or send this information to the developer. Reload or close the tab to clear its run state. Gmail handles unsubscribe requests you confirm. Unsubie doesn’t open external unsubscribe sites.</p>
     <h2>Permissions</h2>
     <table id="permissions">
       <thead><tr><th>Permission</th><th>Why</th></tr></thead>
       <tbody>
-        <tr><td><code>activeTab</code></td><td>Gives access to the Gmail tab you opened the popup from, and only when you open it. No other tab or site.</td></tr>
-        <tr><td><code>scripting</code></td><td>Adds the unsubscribe loop to that tab when you press Start. Nothing runs in Gmail before that.</td></tr>
+        <tr><td><code>activeTab</code></td><td>Grants temporary access to the active tab when you open the extension. Unsubie operates only on Gmail’s Manage subscriptions page.</td></tr>
+        <tr><td><code>scripting</code></td><td>Loads the sender preview and request handler into that tab when you ask to load senders.</td></tr>
       </tbody>
     </table>
-
-    <h2>Changes</h2>
-    <p>If a future version handles data differently, this page will say so before that version ships, with a new effective date.</p>
-
-    <h2>Contact</h2>
-    <p>Questions or concerns: open an issue at <a href="https://github.com/tahmidbintaslim/gmail-auto-unsubscribe/issues">github.com/tahmidbintaslim/gmail-auto-unsubscribe/issues</a>.</p>
+    <h2>Demo and contact</h2>
+    <p>The website demo uses invented senders. It does not open or connect to Gmail.</p>
+    <p>For privacy questions, <a href="mailto:tahmidbintaslimrafi@gmail.com">email the maintainer</a>. Avoid posting private addresses or screenshots to public GitHub issues.</p>
   </main>
-
   <!--footer-->
 </body>
 </html>
