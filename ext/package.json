@@ -8,10 +8,10 @@
     "postinstall": "wxt prepare"
   },
   "dependencies": {
-    "preact": "11.2.0"
+    "preact": "11.3.0"
   },
   "devDependencies": {
-    "@types/chrome": "0.3.7",
+    "@types/chrome": "0.3.10",
     "@types/node": "24.19.2",
     "typescript": "7.0.2",
     "wxt": "0.21.5"
