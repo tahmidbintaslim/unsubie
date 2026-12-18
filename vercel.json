@@ -2,6 +2,22 @@
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "buildCommand": "npm ci --prefix web && npm run build --prefix web",
   "outputDirectory": "web/dist",
+  "redirects": [
+    { "source": "/:path*", "has": [{ "type": "host", "value": "unsubsweep.vercel.app" }], "destination": "https://unsubie.tahmid.space/:path*", "permanent": true },
+    { "source": "/:path*", "has": [{ "type": "host", "value": "unsubie.vercel.app" }], "destination": "https://unsubie.tahmid.space/:path*", "permanent": true },
+    { "source": "/demo", "destination": "/try/", "permanent": true },
+    { "source": "/demo/", "destination": "/try/", "permanent": true }
+  ],
+  "headers": [
+    {
+      "source": "/:path*",
+      "headers": [
+        { "key": "Content-Security-Policy", "value": "default-src 'self'; base-uri 'none'; object-src 'none'; frame-ancestors 'none'; form-action 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ],
   "rewrites": [
     { "source": "/privacy", "destination": "/privacy.html" },
     { "source": "/privacy/", "destination": "/privacy.html" }

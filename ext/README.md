@@ -1,4 +1,4 @@
-# UnsubSweep v2 (ext/)
+# Unsubie v2 (ext/)
 
 WXT + Preact + TypeScript MV3 extension. Scans Gmail locally, scores senders, lets you review, then unsubscribes.
 

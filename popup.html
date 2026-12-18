@@ -5,7 +5,7 @@
   <style>
     /* Figtree, the website's typeface, shipped with the extension (no font request leaves the browser). */
     @font-face { font-family: "Figtree"; src: url("fonts/figtree.woff2") format("woff2"); font-weight: 300 900; }
-    /* UnsubSweep tokens, matched to the website. Dark values follow the OS theme. */
+    /* Unsubie tokens, matched to the website. Dark values follow the OS theme. */
     :root {
       --bg: #FFFFFF;
       --fg: #2A1220;
@@ -28,7 +28,7 @@
       }
     }
     body {
-      width: 240px;
+      width: 316px; max-width: 100%; box-sizing: border-box;
       font-family: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       padding: 14px;
       margin: 0;
@@ -50,7 +50,7 @@
     }
     button {
       width: 100%;
-      padding: 9px;
+      min-height: 44px; padding: 9px;
       border: none;
       border-radius: 8px;
       font: inherit;
@@ -64,15 +64,15 @@
       outline: 2px solid var(--focus);
       outline-offset: 2px;
     }
-    #startBtn {
+    .primary {
       background: var(--accent);
       color: var(--accent-fg);
     }
-    #startBtn:disabled {
+    .primary:disabled {
       opacity: 0.55;
       cursor: default;
     }
-    #startBtn:hover:not(:disabled) {
+    .primary:hover:not(:disabled) {
       /* darker on hover keeps text contrast above 4.5:1 in both themes */
       filter: brightness(0.92);
     }
@@ -84,34 +84,41 @@
       filter: brightness(0.96);
     }
     #status {
-      font-size: 12px;
+      font-size: 13px;
       color: var(--muted);
       text-align: center;
       margin-top: 6px;
     }
-    .option {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      margin: 2px 0 10px;
-    }
-    .option input {
-      margin: 1px 0 0;
-      accent-color: var(--accent);
-    }
+    [hidden] { display: none !important; }
+    fieldset { min-width: 0; border: 0; padding: 0; margin: 8px 0; }
+    legend { font-weight: 700; }
+    #senders, #reviewNames, #results { overflow: auto; max-height: 212px; margin: 6px 0 10px; }
+    #reviewNames, #results { padding-inline-start: 22px; overflow-wrap: anywhere; }
+    .option { display: flex; align-items: center; min-height: 44px; gap: 10px; padding: 6px; border-bottom: 1px solid var(--surface); }
+    .option input { accent-color: var(--accent); width: 18px; height: 18px; flex: none; }
+    .option span { overflow-wrap: anywhere; }
+    small { display: block; color: var(--muted); }
+    p { font-size: 13px; line-height: 1.4; }
+    button:disabled { cursor: not-allowed; opacity: .65; }
   </style>
 </head>
 <body>
-  <h1><img src="icons/icon48.png" alt=""> UnsubSweep</h1>
-  <label class="option">
-    <input id="allowWebsites" type="checkbox">
-    When a sender has no one-click unsubscribe, open its "Go to website" link (up to 5 per run)
-  </label>
-  <button id="startBtn">Start sweep</button>
-  <button id="stopBtn">Stop</button>
-  <div id="status" role="status" aria-live="polite">Ready</div>
+  <h1><img src="icons/icon48.png" alt=""> Unsubie</h1>
+  <button id="loadBtn" class="primary" type="button">Load senders</button>
+  <section id="selection" aria-label="Sender selection" hidden>
+    <fieldset><legend>Choose senders to leave</legend><div id="senders"></div></fieldset>
+    <button id="reviewBtn" class="primary" type="button" disabled>Review selection</button>
+  </section>
+  <section id="review" aria-labelledby="reviewTitle" hidden>
+    <h2 id="reviewTitle" tabindex="-1">Review requests</h2>
+    <p>Only these senders will be processed. Requests already sent can’t be undone.</p>
+    <ul id="reviewNames"></ul>
+    <button id="confirmBtn" class="primary" type="button"></button>
+    <button id="backBtn" type="button">Back to selection</button>
+  </section>
+  <button id="stopBtn" type="button" hidden>Stop</button>
+  <p id="status" role="status" aria-live="polite">Open Manage subscriptions in desktop Gmail.</p>
+  <ul id="results" aria-label="Results for selected senders" hidden></ul>
 
   <script src="unsubscriber.js"></script>
   <script src="popup.js"></script>

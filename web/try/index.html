@@ -3,32 +3,59 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Try it: UnsubSweep</title>
-  <meta name="description" content="Run UnsubSweep's real code against a stand-in Gmail page, right here. No Gmail account needed.">
+  <title>Try Unsubie | Safe Gmail unsubscribe demo</title>
+  <meta name="description" content="Choose sample senders, review your list and see how Unsubie reports results. No Gmail account needed.">
   <link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/main.ts"></script>
+  <script type="module" src="./sample.ts"></script>
 </head>
 <body>
   <!--header-->
-
   <main id="main">
     <header class="page-head">
-      <h1>Try it on a pretend inbox</h1>
-      <p class="lede">The real extension, running on a made-up Gmail page. Nothing here touches your account.</p>
+      <h1>Try it on sample senders</h1>
+      <p class="lede">This simulation won’t open Gmail or send any unsubscribe requests.</p>
     </header>
     <div class="wrap">
-      <div class="demo-frame"><iframe src="/demo/" title="Live demo: the UnsubSweep popup next to a pretend Gmail subscriptions page"></iframe></div>
-      <ol class="demo-steps">
-        <li><span>Press <strong>Start sweep</strong> in the small UnsubSweep box.</span></li>
-        <li><span>Watch each sender get unsubscribed, one at a time, bottom row first.</span></li>
-        <li><span>It ends on "Swept: 4 unsubscribed, 1 skipped." Press <strong>Reset</strong> to run it again.</span></li>
-      </ol>
-      <p class="note">One sender, Example Travel, stays: it has no one-click option. This shows how the extension behaves; it isn't proof it works on your account.</p>
-      <p style="margin-top:32px"><a class="button" href="https://github.com/tahmidbintaslim/gmail-auto-unsubscribe#install-load-unpacked">Install UnsubSweep free <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a></p>
+      <form id="sample-demo" class="preview-card" aria-labelledby="demo-title">
+        <fieldset id="sample-choices">
+          <legend id="demo-title">Choose sample senders</legend>
+          <div id="sample-actions" class="sample-actions">
+            <button type="button" class="button" id="sample-review" disabled>Review selection</button>
+            <button type="reset" class="button light">Reset demo</button>
+          </div>
+          <p role="status" id="sample-status">Nothing is selected.</p>
+          <div class="sample-list">
+            <label><input type="checkbox" value="reads@example.com"> Weekend Reads <small>reads@example.com</small></label>
+            <label><input type="checkbox" value="deals@example.com"> Flash Sale <small>deals@example.com</small></label>
+            <label><input type="checkbox" value="travel@example.com"> Example Travel <small>travel@example.com</small></label>
+            <label><input type="checkbox" value="studio@example.com"> Studio Notes <small>studio@example.com</small></label>
+          </div>
+        </fieldset>
+        <section id="sample-confirmation" hidden>
+          <h2 tabindex="-1" id="sample-review-title">Review sample requests</h2>
+          <p>Only the addresses listed here will be processed. In Gmail, there’s no undo once a request is sent.</p>
+          <ul id="sample-addresses"></ul>
+          <div class="sample-actions">
+            <button type="button" class="button" id="sample-run">Simulate sending</button>
+            <button type="button" class="button light" id="sample-back">Back to selection</button>
+          </div>
+        </section>
+        <section id="sample-report" hidden>
+          <h2 tabindex="-1" id="sample-report-title">Sample results</h2>
+          <div class="sample-actions">
+            <button type="button" class="button" id="sample-stop">Stop demo</button>
+            <button type="reset" class="button light">Reset demo</button>
+          </div>
+          <p role="status" id="sample-progress"></p>
+          <ul id="sample-outcomes"></ul>
+        </section>
+        <noscript><p>Enable JavaScript to run the demo. It won’t open Gmail.</p></noscript>
+      </form>
+      <p class="note">Example Travel shows what happens when a sender requires a visit to its own website. No site is opened.</p>
     </div>
   </main>
-
   <!--footer-->
 </body>
 </html>

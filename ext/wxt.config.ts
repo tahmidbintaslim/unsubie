@@ -5,7 +5,7 @@ export default defineConfig({
   manifest: {
     // pins the extension ID, which the Chrome Extension OAuth client is bound to (see README)
     ...(process.env.WXT_EXTENSION_KEY ? { key: process.env.WXT_EXTENSION_KEY } : {}),
-    name: "UnsubSweep",
+    name: "Unsubie",
     version: "2.0.0",
     permissions: ["identity", "storage", "sidePanel"],
     oauth2: {
@@ -16,7 +16,7 @@ export default defineConfig({
         "https://www.googleapis.com/auth/gmail.send",
       ],
     },
-    action: { default_title: "UnsubSweep" },
+    action: { default_title: "Unsubie" },
     side_panel: { default_path: "sidepanel.html" },
   },
 });
