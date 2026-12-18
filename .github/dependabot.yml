@@ -28,6 +28,8 @@ updates:
     directory: /ext
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
     open-pull-requests-limit: 3
     groups:
       minor-and-patch:
@@ -42,6 +44,8 @@ updates:
     directory: /web
     schedule:
       interval: weekly
+    cooldown:
+      default-days: 14
     open-pull-requests-limit: 3
     groups:
       minor-and-patch:
