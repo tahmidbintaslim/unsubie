@@ -1,8 +1,8 @@
-# Usability Test Plan: UnsubSweep Website and Extension
+# Usability Test Plan: Unsubie Website and Extension
 
 ## Objectives
 
-1. Can an everyday Gmail user say what UnsubSweep does within 10 seconds of landing on the home page?
+1. Can an everyday Gmail user say what Unsubie does within 10 seconds of landing on the home page?
 2. Do they believe it is safe, and what makes them believe it or doubt it?
 3. Can they install it and complete a first sweep without help?
 4. Do they understand, before pressing Start, that it leaves every sender and can't be undone?

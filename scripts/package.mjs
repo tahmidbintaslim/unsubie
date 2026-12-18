@@ -1,6 +1,6 @@
 // Builds the store uploads with only the files the extension ships, manifest.json at the archive root:
-//   dist/unsubsweep-<version>.zip          Chrome Web Store, Edge Add-ons, Opera
-//   dist/unsubsweep-<version>-firefox.zip  Firefox (same files, manifest with the Firefox settings)
+//   dist/unsubie-<version>.zip          Chrome Web Store, Edge Add-ons, Opera
+//   dist/unsubie-<version>-firefox.zip  Firefox (same files, manifest with the Firefox settings)
 import { execFileSync } from "node:child_process";
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -21,6 +21,7 @@ export function firefoxManifest(manifest) {
     ...manifest,
     browser_specific_settings: {
       gecko: {
+        // Old name kept on purpose: changing the gecko id orphans existing Firefox installs.
         id: "unsubsweep@unsubsweep.vercel.app",
         strict_min_version: "140.0",
         data_collection_permissions: { required: ["none"] },
@@ -31,7 +32,7 @@ export function firefoxManifest(manifest) {
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   const manifest = JSON.parse(readFileSync(join(root, "manifest.json"), "utf8"));
-  const out = join(root, "dist", `unsubsweep-${manifest.version}.zip`);
+  const out = join(root, "dist", `unsubie-${manifest.version}.zip`);
   mkdirSync(dirname(out), { recursive: true });
   rmSync(out, { force: true });
   // -X leaves out extra file attributes (owner ids, extended timestamps).
@@ -39,7 +40,7 @@ if (import.meta.url === pathToFileURL(process.argv[1]).href) {
   console.log(out);
 
   const files = shippedFiles(manifest);
-  const stage = mkdtempSync(join(tmpdir(), "unsubsweep-firefox-"));
+  const stage = mkdtempSync(join(tmpdir(), "unsubie-firefox-"));
   for (const file of files) cpSync(join(root, file), join(stage, file), { recursive: true });
   writeFileSync(join(stage, "manifest.json"), JSON.stringify(firefoxManifest(manifest), null, 2) + "\n");
   const firefox = out.replace(/\.zip$/, "-firefox.zip");

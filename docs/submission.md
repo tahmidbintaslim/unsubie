@@ -1,4 +1,4 @@
-# Store submission: UnsubSweep v1
+# Store submission: Unsubie v1
 
 Checked against each store's published rules on 17 November 2026. The source for each rule is linked so you can recheck before submitting, because stores change their rules.
 
@@ -12,16 +12,16 @@ npm run package
 
 | Store | Upload | Fee | Review | Dashboard |
 |---|---|---|---|---|
-| Chrome Web Store | `dist/unsubsweep-1.0.0.zip` | one-time registration fee (US$5 at last report) | days | https://chrome.google.com/webstore/devconsole |
-| Microsoft Edge Add-ons | `dist/unsubsweep-1.0.0.zip` | free | up to 7 business days | https://partner.microsoft.com/dashboard/microsoftedge |
-| Opera add-ons | `dist/unsubsweep-1.0.0.zip` | free | manual, often slower | https://addons.opera.com/developer/ |
-| Firefox Add-ons | `dist/unsubsweep-1.0.0-firefox.zip` | free | automatic, then manual | https://addons.mozilla.org/developers/ |
+| Chrome Web Store | `dist/unsubie-1.0.0.zip` | one-time registration fee (US$5 at last report) | days | https://chrome.google.com/webstore/devconsole |
+| Microsoft Edge Add-ons | `dist/unsubie-1.0.0.zip` | free | up to 7 business days | https://partner.microsoft.com/dashboard/microsoftedge |
+| Opera add-ons | `dist/unsubie-1.0.0.zip` | free | manual, often slower | https://addons.opera.com/developer/ |
+| Firefox Add-ons | `dist/unsubie-1.0.0-firefox.zip` | free | automatic, then manual | https://addons.mozilla.org/developers/ |
 
 ## Before any submission
 
 1. **Run it once on a real Gmail account.** Load it unpacked, open Manage subscriptions, and press Start sweep. Use an account where losing every subscription is fine. So far it has only run on a hand-written copy of the page, and reviewers will run it on real Gmail.
 2. **Take real screenshots while you do that.** Our current screenshots come from the demo, with the Gmail pane labelled as a stand-in. Chrome's rules ask for screenshots that are accurate and full bleed, so 1280×800 captures of the real Manage subscriptions page with the popup open are safer. Blur or crop out your own email address. Save them over `docs/store/screenshot-*.png`.
-3. **Check that https://unsubsweep.vercel.app/privacy loads.** Every store asks for this policy. It names every browser the extension ships to, which Edge requires.
+3. **Check that https://unsubie.tahmid.space/privacy loads.** Every store asks for this policy. It names every browser the extension ships to, which Edge requires.
 4. **Have a support contact ready.** Edge and Firefox ask for one. The GitHub issues page works; a support email address is better.
 
 ## What every store asks about data
@@ -33,7 +33,7 @@ The extension reads the Manage subscriptions page, including sender names and em
 Account (https://developer.chrome.com/docs/webstore/set-up-account):
 - Use a Google account with **2-Step Verification** turned on. It's required before you can publish (https://developer.chrome.com/docs/webstore/program-policies/two-step-verification).
 - Pay the one-time fee, set a **publisher name**, and add and **verify a contact email**. You can't change the account email later.
-- Declare **non-trader**. That's correct while UnsubSweep is free and not run as a business. Switch to trader before any paid Pro version (https://developer.chrome.com/docs/webstore/program-policies/trader-verification-faq).
+- Declare **non-trader**. That's correct while Unsubie is free and not run as a business. Switch to trader before any paid Pro version (https://developer.chrome.com/docs/webstore/program-policies/trader-verification-faq).
 
 Item:
 1. Choose New item and upload the zip.
@@ -88,7 +88,7 @@ Policies: https://extensionworkshop.com/documentation/publish/add-on-policies/ (
 1. Use a free Mozilla account with **two-factor authentication** turned on, which AMO requires.
 2. Before submitting:
    - Install Firefox 140 or newer; the package requires it, because Firefox reads the "collects no data" declaration only from 140.
-   - Load `dist/unsubsweep-1.0.0-firefox.zip` through `about:debugging` → This Firefox → Load Temporary Add-on.
+   - Load `dist/unsubie-1.0.0-firefox.zip` through `about:debugging` → This Firefox → Load Temporary Add-on.
    - Do one run on real Gmail. It has never been run in Firefox.
 3. Submit:
    - Distribution: **On this site**.
@@ -103,6 +103,6 @@ Policies: https://extensionworkshop.com/documentation/publish/add-on-policies/ (
 
 ## After a listing is live
 
-1. Send the store URL so the site's "Get UnsubSweep" buttons (`web/index.html`, `web/src/partials/header.html`) and the store-link FAQ answer point to it.
-2. Add the site to Google Search Console and submit `https://unsubsweep.vercel.app/sitemap.xml`.
+1. Send the store URL so the site's "Get Unsubie" buttons (`web/index.html`, `web/src/partials/header.html`) and the store-link FAQ answer point to it.
+2. Add the site to Google Search Console and submit `https://unsubie.tahmid.space/sitemap.xml`.
 3. Post the launch copy in [`launch.md`](launch.md): Show HN first (a weekday morning, US time), then X and Reddit, then Product Hunt on a separate day.

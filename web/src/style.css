@@ -1,4 +1,4 @@
-/* UnsubSweep site. One bright, airy system: white ground, warm glow, plum ink, big colour panels.
+/* Unsubie site. One bright, airy system: white ground, warm glow, plum ink, big colour panels.
    The font is self-hosted; nothing loads from a third party. */
 @import "@fontsource-variable/figtree/index.css";
 
@@ -62,7 +62,7 @@ h2 .badge, h3 .badge { margin-left: 10px; }
 
 /* Header */
 .site-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; max-width: var(--max); margin: 0 auto; padding: 22px var(--gutter); position: relative; z-index: 2; }
-.brand { display: inline-flex; align-items: center; gap: 12px; font-weight: 750; font-size: 1.25rem; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
+.brand { flex: none; display: inline-flex; align-items: center; gap: 12px; font-weight: 750; font-size: 1.25rem; color: var(--ink); text-decoration: none; letter-spacing: -0.02em; }
 .site-head nav { display: flex; align-items: center; gap: clamp(14px, 3vw, 34px); }
 .site-head nav a { color: var(--ink); text-decoration: none; font-weight: 550; font-size: 1rem; }
 .site-head nav a:not(.button):hover, .site-head nav a[aria-current="page"] { color: var(--coral-ink); }
@@ -206,6 +206,7 @@ h2 .badge, h3 .badge { margin-left: 10px; }
 .site-foot h2 { font-size: 0.82rem; letter-spacing: 0.08em; text-transform: uppercase; color: #fff; font-weight: 700; margin: 6px 0 12px; }
 .site-foot ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
 .site-foot a { color: #D9C8D1; text-decoration: none; }
+.site-foot li a { display: inline-block; padding: 3px 0; } /* 24px+ tap target */
 .site-foot a:hover { color: #fff; text-decoration: underline; }
 
 /* Inner pages */
@@ -220,6 +221,7 @@ h2 .badge, h3 .badge { margin-left: 10px; }
 .toc a:hover { color: var(--coral-ink); }
 @media (min-width: 900px) { .docs { grid-template-columns: 220px minmax(0, 1fr); } .toc { position: sticky; top: 24px; align-self: start; max-height: calc(100vh - 48px); overflow: auto; } }
 .prose { min-width: 0; max-width: 720px; }
+.prose a { overflow-wrap: anywhere; } /* long URLs as link text must wrap on phones */
 .prose h2 { font-size: 1.7rem; margin: 2em 0 0.6em; scroll-margin-top: 20px; }
 .prose h2:first-child { margin-top: 0; }
 .prose li { margin-bottom: 0.45em; }
@@ -273,6 +275,7 @@ h2 .badge, h3 .badge { margin-left: 10px; }
 .site-head nav a { font-size: 1.08rem; }
 .site-head > .button.small { margin-left: auto; padding: 11px 20px; font-size: 0.98rem; }
 @media (max-width: 520px) { .site-head nav a[href="/#plans"] { display: none; } .site-head .brand img { width: 40px; height: 40px; } }
+@media (max-width: 400px) { .site-head { gap: 14px; } .site-head nav { gap: 14px; } .site-head > .button.small { padding: 10px 14px; font-size: 0.92rem; } }
 
 .hero { min-height: calc(100svh - 104px); padding-top: clamp(24px, 4vw, 48px); padding-bottom: clamp(72px, 10vw, 140px); }
 @media (min-width: 940px) { .hero { grid-template-columns: 0.95fr 1.05fr; gap: 64px; } }

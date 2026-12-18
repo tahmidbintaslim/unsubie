@@ -74,7 +74,7 @@ export function App({ scan, run, stop }: AppProps) {
     case "signed-out":
       return (
         <main>
-          <h1>UnsubSweep</h1>
+          <h1>Unsubie</h1>
           <button class="primary" onClick={doScan}>Connect Gmail</button>
           <p class="muted">Your email stays in this browser.</p>
         </main>

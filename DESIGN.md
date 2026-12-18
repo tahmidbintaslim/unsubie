@@ -1,6 +1,6 @@
 # Design
 
-The website's visual system (`web/`). The owner named Momentum (momentumdash.com) as the standard to sit alongside, and Figma community kits (Landify, Iconly, Simple Design System, device mockups) as inspiration: a bright, airy page, one short headline and one button, the product shown large, colour carried by big panels. This is that pattern in UnsubSweep's own colours, not a copy of Momentum's brand.
+The website's visual system (`web/`). The owner named Momentum (momentumdash.com) as the standard to sit alongside, and Figma community kits (Landify, Iconly, Simple Design System, device mockups) as inspiration: a bright, airy page, one short headline and one button, the product shown large, colour carried by big panels. This is that pattern in Unsubie's own colours, not a copy of Momentum's brand.
 
 ## Colour
 
@@ -24,7 +24,7 @@ Figtree Variable, self-hosted. Page and section headings up to 60px, 700–750 w
 
 ## Layout
 
-Follows the reference's structure, in UnsubSweep's own colours, words and pictures.
+Follows the reference's structure, in Unsubie's own colours, words and pictures.
 
 - Max width 1200px, gutter `clamp(20px, 5vw, 72px)`.
 - Header: round logo and three links together on the left, one dark pill on the right.
