@@ -43,13 +43,15 @@ npm run package                               # store zips in dist/
 
 ## Pull requests
 
-Everything from the launch work is merged into `main` (#26, which carried #32 and #31, plus #23, #25, #27, #28, #29).
+Everything from the launch work is merged into `main` (#26, which carried #32 and #31, plus #23, #25, #27, #28, #29, #38, #42).
 
-Still open, not reviewed by this handover:
-- **#35** Mobile-first layout and required sender selection before unsubscribe. Review it before merging.
-- **#38** Dependabot: `@types/node` 24 to 26 in `ext/`. This is a major bump; check that `npm test` passes in `ext/`.
+Still open:
+- **#35** Mobile-first layout and required sender selection before unsubscribe. Reviewed, not merged:
+  - Its own description says to wait for a live Gmail test in a throwaway Chrome profile.
+  - It was branched before #26 and conflicts with main in 30+ files. Decide these before rebasing: which brand mark (main has the envelope mark that matches Figma), public `/download/unsubie.zip` or demo-only site, and whether to keep Clarity and Sentry (its `script-src 'self'` CSP blocks both).
+  - The select, review, confirm flow is a real safety gain over the bulk sweep, and its CI passes.
 
-**CodeQL "Analyze" fails on every PR.** Code scanning isn't enabled on this private repo. This isn't caused by any of the code. Either turn on GitHub Code Security, or delete `.github/workflows/codeql.yml`.
+**CI:** tests on Node 22 and 24, CodeQL and the security scan all pass on `main`.
 
 ## Not done yet (owner's decisions or accounts)
 
