@@ -22,7 +22,7 @@ describe("store listing", () => {
 });
 
 describe("README", () => {
-  it("is titled UnsubSweep", () => {
-    expect(read("README.md").split("\n")[0]).toBe("# UnsubSweep");
+  it("is titled Unsubie", () => {
+    expect(read("README.md").split("\n")[0]).toBe("# Unsubie");
   });
 });

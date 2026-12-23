@@ -1,9 +1,9 @@
 {
-  "name": "unsubsweep-web",
+  "name": "unsubie-web",
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "UnsubSweep product website (Vite multi-page). Not shipped in the extension.",
+  "description": "Unsubie product website (Vite multi-page). Not shipped in the extension.",
   "scripts": {
     "dev": "vite",
     "build": "tsc --noEmit && vite build && node scripts/copy-static.mjs",
@@ -12,6 +12,8 @@
   },
   "dependencies": {
     "@fontsource-variable/figtree": "5.3.0",
+    "@microsoft/clarity": "1.0.2",
+    "@sentry/browser": "11.27.0",
     "gsap": "3.15.1"
   },
   "devDependencies": {

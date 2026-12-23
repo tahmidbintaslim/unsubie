@@ -1,19 +1,26 @@
-# UnsubSweep
+# Unsubie
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="brand/logo-dark.svg">
+    <img src="brand/logo.svg" alt="Unsubie" width="260">
+  </picture>
+</p>
 
 **Press Start once and it clicks Unsubscribe for each sender on Gmail's Manage subscriptions page, up to 250 per run. No Gmail API, no OAuth, no server.**
 
-[![CI](https://github.com/tahmidbintaslim/gmail-auto-unsubscribe/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tahmidbintaslim/gmail-auto-unsubscribe/actions/workflows/ci.yml)
-[![CodeQL](https://github.com/tahmidbintaslim/gmail-auto-unsubscribe/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/tahmidbintaslim/gmail-auto-unsubscribe/actions/workflows/codeql.yml)
-[![License: MIT](https://img.shields.io/github/license/tahmidbintaslim/gmail-auto-unsubscribe)](LICENSE)
-[![Last commit](https://img.shields.io/github/last-commit/tahmidbintaslim/gmail-auto-unsubscribe/main)](https://github.com/tahmidbintaslim/gmail-auto-unsubscribe/commits/main)
-[![Demo](https://img.shields.io/badge/demo-stand--in%20page-0b5fff)](https://unsubsweep.vercel.app/demo/)
-[![GitHub stars](https://img.shields.io/github/stars/tahmidbintaslim/gmail-auto-unsubscribe?style=flat)](https://github.com/tahmidbintaslim/gmail-auto-unsubscribe/stargazers)
+[![CI](https://github.com/tahmidbintaslim/unsubie/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tahmidbintaslim/unsubie/actions/workflows/ci.yml)
+[![CodeQL](https://github.com/tahmidbintaslim/unsubie/actions/workflows/codeql.yml/badge.svg?branch=main)](https://github.com/tahmidbintaslim/unsubie/actions/workflows/codeql.yml)
+[![License: MIT](https://img.shields.io/github/license/tahmidbintaslim/unsubie)](LICENSE)
+[![Last commit](https://img.shields.io/github/last-commit/tahmidbintaslim/unsubie/main)](https://github.com/tahmidbintaslim/unsubie/commits/main)
+[![Demo](https://img.shields.io/badge/demo-stand--in%20page-0b5fff)](https://unsubie.tahmid.space/demo/)
+[![GitHub stars](https://img.shields.io/github/stars/tahmidbintaslim/unsubie?style=flat)](https://github.com/tahmidbintaslim/unsubie/stargazers)
 
-**UnsubSweep** is a Chrome extension (Manifest V3) that works through Gmail's Manage subscriptions page for you: it clicks Unsubscribe for each sender and confirms Gmail's dialog. It uses no Gmail API, no OAuth and no server; it clicks in the Gmail tab you already have open.
+**Unsubie** is a Chrome extension (Manifest V3) that works through Gmail's Manage subscriptions page for you: it clicks Unsubscribe for each sender and confirms Gmail's dialog. It uses no Gmail API, no OAuth and no server; it clicks in the Gmail tab you already have open.
 
-**Status: preparing v1 for the Chrome Web Store.** It is tested against a hand-written stand-in for Gmail's page, not yet on a live Gmail account. Until the listing is live, install it with Load unpacked. Website, docs and privacy policy: [unsubsweep.vercel.app](https://unsubsweep.vercel.app) (source in [`web/`](web/)).
+**Status: preparing v1 for the Chrome Web Store.** It is tested against a hand-written stand-in for Gmail's page, not yet on a live Gmail account. Until the listing is live, install it with Load unpacked. Website, docs and privacy policy: [unsubie.tahmid.space](https://unsubie.tahmid.space) (source in [`web/`](web/)).
 
-![The UnsubSweep popup showing "Running: 1 unsubscribed, 0 skipped." next to a stand-in subscriptions list with four senders left](docs/images/demo-running.png)
+![The Unsubie popup showing "Running: 1 unsubscribed, 0 skipped." next to a stand-in subscriptions list with four senders left](docs/images/demo-running.png)
 
 *The extension's own popup and loop, running in [`demo/`](demo/) against the hand-written test fixture. This is not real Gmail.*
 
@@ -22,19 +29,20 @@
 ## Quick start
 
 ```bash
-git clone https://github.com/tahmidbintaslim/gmail-auto-unsubscribe.git
+git clone https://github.com/tahmidbintaslim/unsubie.git
 ```
 
 1. Open `chrome://extensions`, turn on **Developer mode** and click **Load unpacked**. Select the cloned folder.
 2. In Gmail, open **Manage subscriptions** (left menu, maybe under **More**).
 3. Click the extension icon, then **Start Unsubscribing**. Press **Stop** at any time.
 
-No `npm install` is needed to use it. To watch it run without Gmail, open the [hosted demo](https://unsubsweep.vercel.app/demo/) or run `npm run demo`.
+No `npm install` is needed to use it. To watch it run without Gmail, open the [hosted demo](https://unsubie.tahmid.space/demo/) or run `npm run demo`.
 
 ## Contents
 
 - [Features](#features)
 - [How it works](#how-it-works)
+- [Architecture](#architecture)
 - [What it clicks](#what-it-clicks)
 - [When a run stops](#when-a-run-stops)
 - [What it never does](#what-it-never-does)
@@ -86,6 +94,12 @@ sequenceDiagram
 - `popup.js` checks the active tab and injects the two scripts only when you press Start. Nothing runs in Gmail before that.
 - `unsubscriber.js` holds the loop: it finds sender rows and dialogs by their English labels, clicks, counts and enforces the limits.
 - `content.js` passes Start, Stop and status messages between the popup and the loop.
+
+## Architecture
+
+![Architecture: popup, content script, unsubscriber loop, Gmail page; landing site with Sentry and Clarity](docs/architecture.svg)
+
+Source: [`docs/architecture.excalidraw`](docs/architecture.excalidraw) (open it at [excalidraw.com](https://excalidraw.com)).
 
 ## What it clicks
 
@@ -164,7 +178,7 @@ There is no build step: Chrome loads the source files as they are. You do not ne
 ## Use
 
 1. Open Gmail in Chrome and go to **Manage subscriptions** in the left menu (Gmail may list it under **More**). If your account does not show that page, the extension has nothing to work on.
-2. Click the UnsubSweep icon, then **Start sweep**.
+2. Click the Unsubie icon, then **Start sweep**.
 3. Leave the Gmail tab alone while it runs. Press **Stop** at any time.
 
 The extension matches Gmail's English labels (Unsubscribe, Cancel, Go to website). With Gmail set to another language it finds nothing to click.
@@ -188,7 +202,7 @@ A full run, recorded with Playwright from `npm run demo` (15 seconds):
 
 ![A recorded run of the demo: the popup counts each sender as the loop clicks Unsubscribe and confirms the dialog, ending at "Swept: 4 unsubscribed, 1 skipped."](docs/images/demo-run.gif)
 
-Hosted copy: [unsubsweep.vercel.app/demo/](https://unsubsweep.vercel.app/demo/) (served by Vercel from `vercel.json`: `/` is the landing page, `/demo/` this demo, `/privacy` the privacy policy). The demo is a stand-in, not Gmail.
+Hosted copy: [unsubie.tahmid.space/demo/](https://unsubie.tahmid.space/demo/) (served by Vercel from `vercel.json`: `/` is the landing page, `/demo/` this demo, `/privacy` the privacy policy). The demo is a stand-in, not Gmail.
 
 The demo is a way to watch the loop, not evidence that it works on real Gmail: it uses the same stand-in markup as the tests.
 
@@ -204,8 +218,8 @@ The demo is a way to watch the loop, not evidence that it works on real Gmail: i
 Prerequisites: Node.js 22 (22.13 or later) or 24, with npm. Chrome for the manual test.
 
 ```bash
-git clone https://github.com/tahmidbintaslim/gmail-auto-unsubscribe.git
-cd gmail-auto-unsubscribe
+git clone https://github.com/tahmidbintaslim/unsubie.git
+cd unsubie
 npm ci
 npm test
 ```
@@ -234,8 +248,8 @@ scripts/package.mjs   Builds the Chrome Web Store zip (npm run package)
 
 ## Deployment
 
-- **Extension:** `npm run package` writes `dist/unsubsweep-<version>.zip` (Chrome, Edge, Opera) and `-firefox.zip` with only the shipped files. Per-store steps are in [`docs/submission.md`](docs/submission.md); the copy is in [`docs/store-listing.md`](docs/store-listing.md). The name uses "for Gmail" only, per Google's branding rules.
-- **Website:** Vercel builds [`web/`](web/) (`npm run build --prefix web`) and serves `web/dist` at [unsubsweep.vercel.app](https://unsubsweep.vercel.app). The build copies the demo in, so `/demo/` keeps working. `npm run smoke --prefix web` checks every page in a headless browser.
+- **Extension:** `npm run package` writes `dist/unsubie-<version>.zip` (Chrome, Edge, Opera) and `-firefox.zip` with only the shipped files. Per-store steps are in [`docs/submission.md`](docs/submission.md); the copy is in [`docs/store-listing.md`](docs/store-listing.md). The name uses "for Gmail" only, per Google's branding rules.
+- **Website:** Vercel builds [`web/`](web/) (`npm run build --prefix web`) and serves `web/dist` at [unsubie.tahmid.space](https://unsubie.tahmid.space). The build copies the demo in, so `/demo/` keeps working. `npm run smoke --prefix web` checks every page in a headless browser. Optional website-only env vars, set per Vercel environment (see [`web/.env.example`](web/.env.example)): `VITE_SENTRY_DSN` (Sentry errors and 10% of traces) and `VITE_CLARITY_PROJECT_ID` (Microsoft Clarity). Unset, neither SDK loads; both load in production builds only. The extension uses neither and still makes no network requests of its own.
 - **Launch posts:** [`docs/launch.md`](docs/launch.md).
 
 ## Manual test on real Gmail

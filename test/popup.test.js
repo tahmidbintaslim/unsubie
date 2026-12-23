@@ -109,7 +109,7 @@ describe("popup.js on reopen", () => {
 describe("brand", () => {
   it("popup is branded", () => {
     const doc = win.document;
-    expect(doc.querySelector("h1").textContent.trim()).toBe("UnsubSweep");
+    expect(doc.querySelector("h1").textContent.trim()).toBe("Unsubie");
     expect(doc.getElementById("startBtn").textContent.trim()).toBe("Start sweep");
   });
 
