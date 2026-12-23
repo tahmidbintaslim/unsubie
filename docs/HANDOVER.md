@@ -41,15 +41,13 @@ npm ci --prefix web && npm run build --prefix web && npm run smoke --prefix web
 npm run package                               # store zips in dist/
 ```
 
-## Open pull requests: suggested merge order
+## Pull requests
 
-1. **#32 Unsubie rename, site monitoring, README hero.** After merging, close #30 and #31; #32 replaces them.
-2. **#26 Site QA fixes.** It is built on top of #32, so merge it second. What it does:
-   - The install buttons point at a self-hosted `/download/unsubie.zip` instead of GitHub, which 404s while the repo is private.
-   - Tap-target fixes and phone-width layout fixes.
-   - CodeQL gets the `actions: read` permission.
-3. **#24** (confirmation before each sweep), **#25** (Dependabot config), **#27** (security scan on PRs). Review them first: none of them has been reviewed.
-4. Dependabot bumps: #23, #28, #29, #33.
+Everything from the launch work is merged into `main` (#26, which carried #32 and #31, plus #23, #25, #27, #28, #29).
+
+Still open, not reviewed by this handover:
+- **#35** Mobile-first layout and required sender selection before unsubscribe. Review it before merging.
+- **#38** Dependabot: `@types/node` 24 to 26 in `ext/`. This is a major bump; check that `npm test` passes in `ext/`.
 
 **CodeQL "Analyze" fails on every PR.** Code scanning isn't enabled on this private repo. This isn't caused by any of the code. Either turn on GitHub Code Security, or delete `.github/workflows/codeql.yml`.
 
