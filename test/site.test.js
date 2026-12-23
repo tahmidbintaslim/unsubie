@@ -107,8 +107,12 @@ describe("vercel.json", () => {
   });
 
   it.each(["unsubsweep.vercel.app", "unsubie.vercel.app"])("sends every %s URL to the same path on unsubie.tahmid.space", (host) => {
-    const rule = config.redirects.find((r) => r.has?.[0]?.value === host);
-    expect(rule).toMatchObject({ source: "/:path*", destination: "https://unsubie.tahmid.space/:path*", permanent: true });
+    const rules = config.redirects.filter((r) => r.has?.[0]?.value === host);
+    // "/:path*" with a host condition does not match "/", so the home page has its own rule.
+    expect(rules).toMatchObject([
+      { source: "/", destination: "https://unsubie.tahmid.space/", permanent: true },
+      { source: "/:path*", destination: "https://unsubie.tahmid.space/:path*", permanent: true },
+    ]);
   });
 });
 
