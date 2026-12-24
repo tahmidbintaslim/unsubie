@@ -1,9 +1,9 @@
-// Ship brand assets, not extension scripts, private fixtures, or install ZIPs.
+// Ship brand assets and the store screenshots the home page shows, not extension scripts, private fixtures, or install ZIPs.
 import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const dist = join(import.meta.dirname, "../dist");
 const repo = join(import.meta.dirname, "../..");
-cpSync(join(repo, "brand"), join(dist, "brand"), { recursive: true });
+for (const path of ["brand", "docs/store"]) cpSync(join(repo, path), join(dist, path), { recursive: true });
 // Public install is paused until selected-sender safety is verified.
 rmSync(join(dist, "download", "unsubie.zip"), { force: true });
 mkdirSync(join(dist, "demo"), { recursive: true });

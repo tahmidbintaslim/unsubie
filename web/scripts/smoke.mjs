@@ -11,7 +11,7 @@ const config = JSON.parse(readFileSync(resolve(import.meta.dirname, "../../verce
 const headers = Object.fromEntries(config.headers[0].headers.map(({ key, value }) => [key, value]));
 const types = {
   ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css",
-  ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".png": "image/png", ".woff2": "font/woff2",
+  ".svg": "image/svg+xml", ".jpg": "image/jpeg", ".png": "image/png", ".webp": "image/webp", ".woff2": "font/woff2",
 };
 const server = createServer((req, res) => {
   const path = new URL(req.url, "http://localhost").pathname;
@@ -45,7 +45,7 @@ if (serveOnly) {
         page.on("pageerror", (error) => errors.push(error.message));
         page.on("console", (message) => { if (message.type() === "error") errors.push(message.text()); });
         for (const route of routes) {
-          const response = await page.goto(base + route);
+          const response = await page.goto(base + route, { waitUntil: "networkidle" });
           const tag = `${route}: ${width}px, motion ${reducedMotion}`;
           assert.equal(response.status(), 200, tag);
           assert.match(response.headers()["content-security-policy"], /frame-ancestors 'none'/, tag);
@@ -57,6 +57,15 @@ if (serveOnly) {
         assert.deepEqual(errors, [], `${width}px, motion ${reducedMotion}`);
         await context.close();
       }
+    }
+    const home = await browser.newPage();
+    await home.goto(base + "/");
+    const local = await home.evaluate(() => [...document.querySelectorAll("a[href], img[src]")].map((el) => el.href || el.src).filter((url) => url.startsWith(location.origin)));
+    for (const url of new Set(local)) {
+      const response = await home.request.get(url);
+      assert.equal(response.status(), 200, url);
+      const { hash } = new URL(url);
+      if (hash) assert.ok((await response.text()).includes(`id="${hash.slice(1)}"`), `${url}: no such section`);
     }
     const phone = await browser.newPage({ viewport: { width: 320, height: 800 } });
     await phone.goto(base + "/try/");
@@ -87,7 +96,7 @@ if (serveOnly) {
       await phone.goto(base + "/docs/");
       await phone.screenshot({ path: resolve(process.env.SCREENSHOT_DIR, "unsubie-help-320.png"), fullPage: true });
     }
-    console.log("Chromium passed: 5 routes × 5 widths × 2 motion settings; mobile demo confirm, manual action, Stop, Reset; ZIP stays unavailable.");
+    console.log("Chromium passed: 5 routes × 5 widths × 2 motion settings; home page links and images; mobile demo confirm, manual action, Stop, Reset; ZIP stays unavailable.");
   } finally {
     await browser?.close();
     server.close();

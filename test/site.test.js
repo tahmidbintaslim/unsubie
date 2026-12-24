@@ -8,18 +8,38 @@ describe("public preview", () => {
   const home = doc(["web/index.html", "web/src/partials/header.html", "web/src/partials/footer.html"].map(read).join("\n"));
   const privacy = read("web/privacy.html");
   const demo = doc(read("web/try/index.html"));
-  it("uses the simulation as the public call to action", () => {
-    expect(home.querySelector(".hero .button").getAttribute("href")).toBe("/try/");
-    expect(home.querySelector("h1").textContent).toMatch(/Try bulk Gmail unsubscribe/);
-    expect(home.body.textContent).toContain("Public installation is paused");
-    // #install is now the release status section, never an install call to action.
-    for (const link of home.querySelectorAll('[href*="#install"]')) expect(link.textContent.trim()).toBe("Release status");
+  it("puts the hero headline in the HTML, not behind JavaScript", () => {
+    expect(home.querySelector("h1").textContent).toMatch(/Unsubscribe from every newsletter in one click/);
+  });
+  it("loads no scroll animation when reduced motion is preferred", () => {
+    const main = read("web/src/main.ts");
+    expect(main).toMatch(/prefers-reduced-motion: reduce/);
+    expect(main).toMatch(/if \(!reducedMotion\) requestAnimationFrame/);
+    // GSAP only ever arrives through a dynamic import inside reveal().
+    expect(main).not.toMatch(/^import /m);
+  });
+  it("labels every Pro block as in development", () => {
+    const pro = [...home.querySelectorAll(".pro")];
+    expect(pro.length).toBe(2);
+    for (const el of pro) expect(el.textContent).toMatch(/In development/);
+  });
+  it("ships every scene photo the stylesheet points at", () => {
+    const css = read("web/src/style.css");
+    const photos = [...css.matchAll(/url\("\/scenes\/([a-z]+\.webp)"\)/g)].map((m) => m[1]);
+    expect(photos.sort()).toEqual(["dawn.webp", "dusk.webp", "forest.webp", "night.webp", "sea.webp"]);
+    for (const file of photos) expect(existsSync(`web/public/scenes/${file}`), file).toBe(true);
+    // The dark layer behind the caption must span the scene on both layouts.
+    expect(css).toMatch(/\.screen\.flip::before \{ left: 0; right: 0;/);
   });
   it("keeps public installation paused and offers the demo instead", () => {
     const docs = doc(read("web/docs/index.html"));
     for (const page of [home, docs, demo]) expect(page.querySelector('a[href*="/download/"]')).toBeNull();
     expect(docs.body.textContent).toMatch(/Public installation is paused/);
-    expect(home.querySelector(".hero-copy a").getAttribute("href")).toBe("/try/");
+    expect(home.body.textContent).toMatch(/Public downloads are paused/);
+    const buttons = [".hero-copy .button", ".site-head .button", ".plan:not(.pro) .button"];
+    for (const button of buttons) expect(home.querySelector(button).getAttribute("href"), button).toBe("/try/");
+    // #install is now the release status section, never an install call to action.
+    for (const link of home.querySelectorAll('[href*="#install"]')) expect(link.textContent.trim()).toBe("Release status");
   });
   it("uses a clearly identified simulation, unchecked choices, and no iframes", () => {
     expect(demo.body.textContent).toMatch(/won’t open Gmail/);
@@ -46,7 +66,7 @@ describe("public preview", () => {
   });
   it("links to the privacy policy, help, the demo and the in-page sections", () => {
     const hrefs = [...home.querySelectorAll("a")].map((a) => a.getAttribute("href"));
-    for (const href of ["/privacy", "/docs/", "/try/", "/#how"]) expect(hrefs).toContain(href);
+    for (const href of ["/privacy", "/docs/", "/try/", "/demo/", "/#how", "/#plans"]) expect(hrefs).toContain(href);
     for (const id of ["how", "safe", "plans"]) expect(home.getElementById(id), id).toBeTruthy();
   });
   it("draws every icon from the one sprite", () => {
@@ -58,7 +78,7 @@ describe("public preview", () => {
   it("is honest about the limits and invents no proof", () => {
     const text = home.body.textContent;
     expect(text).toMatch(/no undo/i);
-    expect(text).toMatch(/hasn’t been verified on a live Gmail account/i);
+    expect(text).toMatch(/not yet on a live account/i);
     expect(text).not.toMatch(/\b(reviews|rated|trusted by|loved by|users worldwide)\b/i);
   });
   it("has a share image and structured data that claims no ratings", () => {

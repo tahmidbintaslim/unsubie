@@ -13,12 +13,12 @@ Unsubie (formerly UnsubSweep) is a free, MIT-licensed Manifest V3 extension. On 
 | Code | GitHub `tahmidbintaslim/unsubie` (private, renamed from `gmail-auto-unsubscribe`) |
 | Free extension | repo root: `manifest.json`, `popup.*`, `unsubscriber.js`, `content.js` |
 | Pro core | `ext/` (see `ext/README.md`) |
-| Website | `web/` (Vite), Vercel project `unsubsweep`, served at https://unsubie.tahmid.space. The old `unsubsweep.vercel.app` and `unsubie.vercel.app` hosts 308 to it. |
+| Website | `web/` (Vite, GSAP), Vercel project `unsubsweep`, served at https://unsubie.tahmid.space. The old `unsubsweep.vercel.app` and `unsubie.vercel.app` hosts 308 to it. |
 | Brand and design system | Figma: https://www.figma.com/design/7QB9fAbGDQAbgUtEZ9jtc8. In the repo: `brand/` (SVG logos), `DESIGN.md`, `docs/brand-guidelines.md` |
 | Store packages | `npm run package` builds `dist/unsubie-<version>.zip` (Chrome, Edge, Opera) and `-firefox.zip` |
 | Store submission steps and rules | `docs/submission.md`, listing copy in `docs/store-listing.md`, images in `docs/store/` |
 | Launch plan | `docs/launch.md` |
-| Architecture | `docs/architecture.svg` (source: `docs/architecture.excalidraw`). Drawn for the old all-sender version: the website step, GSAP and the sweep labels are out of date |
+| Architecture | `docs/architecture.svg` (source: `docs/architecture.excalidraw`). Drawn for the old all-sender version: the website step and the sweep labels are out of date |
 
 ### Figma file contents
 
@@ -43,7 +43,7 @@ npm run package                               # store zips in dist/
 
 ## Pull requests
 
-The launch work is in `main` (#26, which carried #32 and #31, plus #23, #25, #27, #28, #29, #38, #42). #35 (required sender selection, mobile-first site) and #46 (public downloads paused) were brought in together: main's envelope mark, Sentry and Clarity were kept, and the site offers only the demo.
+The launch work is in `main` (#26, which carried #32 and #31, plus #23, #25, #27, #28, #29, #38, #42). #35 (required sender selection) and #46 (public downloads paused) were brought in together. #35's homepage redesign was dropped: the homepage, envelope mark, Sentry and Clarity are main's, with the download buttons pointing at the demo. Some homepage copy still describes the old all-sender version.
 
 **CI:** tests on Node 22 and 24, CodeQL and the security scan all pass on `main`.
 
