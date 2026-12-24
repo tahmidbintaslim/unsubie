@@ -49,7 +49,17 @@ describe("landing page", () => {
   });
 
   it("puts the hero headline in the HTML, not behind JavaScript", () => {
-    expect(new JSDOM(html).window.document.querySelector("h1").textContent).toMatch(/Unsubscribe from every newsletter in one click/);
+    expect(new JSDOM(html).window.document.querySelector("h1").textContent).toMatch(/Try bulk Gmail unsubscribe/);
+  });
+
+  it("keeps public installation paused and offers the demo instead", () => {
+    const pages = [html, read("web/docs/index.html"), read("web/try/index.html")];
+    for (const page of pages) {
+      const links = [...new JSDOM(page).window.document.querySelectorAll("a")];
+      expect(links.some(a => a.getAttribute("href")?.includes("/download/unsubie.zip"))).toBe(false);
+    }
+    expect(read("web/docs/index.html")).toMatch(/Public installation is paused/);
+    expect(new JSDOM(html).window.document.querySelector(".hero-copy a")?.getAttribute("href")).toBe("/try/");
   });
 
   it("loads no scroll animation when reduced motion is preferred", () => {
