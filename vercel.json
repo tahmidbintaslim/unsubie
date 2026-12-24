@@ -3,6 +3,8 @@
   "buildCommand": "(command -v zip >/dev/null || dnf install -y zip) && npm ci --prefix web && npm run build --prefix web",
   "outputDirectory": "web/dist",
   "redirects": [
+    { "source": "/", "has": [{ "type": "host", "value": "unsubsweep.vercel.app" }], "destination": "https://unsubie.tahmid.space/", "permanent": true },
+    { "source": "/", "has": [{ "type": "host", "value": "unsubie.vercel.app" }], "destination": "https://unsubie.tahmid.space/", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "unsubsweep.vercel.app" }], "destination": "https://unsubie.tahmid.space/:path*", "permanent": true },
     { "source": "/:path*", "has": [{ "type": "host", "value": "unsubie.vercel.app" }], "destination": "https://unsubie.tahmid.space/:path*", "permanent": true }
   ],
