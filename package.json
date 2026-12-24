@@ -2,7 +2,7 @@
   "name": "unsubie",
   "version": "1.0.0",
   "private": true,
-  "description": "Unsubie: Chrome extension that bulk-unsubscribes from Gmail newsletters, locally, with zero inbox access.",
+  "description": "Unsubie: Review and unsubscribe from selected Gmail newsletter senders.",
   "license": "MIT",
   "author": "Tahmid Bin Taslim Rafi",
   "repository": {
@@ -14,10 +14,9 @@
   },
   "scripts": {
     "test": "vitest run",
-    "demo": "node scripts/serve-demo.mjs",
+    "demo": "npm run build --prefix web && npm run preview --prefix web",
     "icons": "node scripts/build-icons.mjs",
-    "package": "node scripts/package.mjs",
-    "store-assets": "node scripts/store-assets.mjs"
+    "package": "node scripts/package.mjs"
   },
   "devDependencies": {
     "jsdom": "^31.0.1",

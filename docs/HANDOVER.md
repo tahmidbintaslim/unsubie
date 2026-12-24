@@ -1,10 +1,10 @@
 # Handover
 
-Where Unsubie stands, where everything lives, and what is left. Last updated 18 Dec 2026.
+Where Unsubie stands, where everything lives, and what is left. Last updated 24 Dec 2026.
 
 ## What it is
 
-Unsubie (formerly UnsubSweep) is a free, MIT-licensed Manifest V3 extension. On Gmail's Manage subscriptions page it presses each Unsubscribe button for you. It never reads email: its only permissions are `activeTab` and `scripting`. A Pro version (`ext/`, WXT + Preact, Gmail API with opt-in AI) is in development and not released.
+Unsubie (formerly UnsubSweep) is a free, MIT-licensed Manifest V3 extension. On Gmail's Manage subscriptions page you load the senders, tick the ones to leave, review the addresses and confirm; it then presses Unsubscribe for only those. It never reads email: its only permissions are `activeTab` and `scripting`. A Pro version (`ext/`, WXT + Preact, Gmail API with opt-in AI) is in development and not released.
 
 ## Where things live
 
@@ -13,12 +13,12 @@ Unsubie (formerly UnsubSweep) is a free, MIT-licensed Manifest V3 extension. On 
 | Code | GitHub `tahmidbintaslim/unsubie` (private, renamed from `gmail-auto-unsubscribe`) |
 | Free extension | repo root: `manifest.json`, `popup.*`, `unsubscriber.js`, `content.js` |
 | Pro core | `ext/` (see `ext/README.md`) |
-| Website | `web/` (Vite, GSAP), Vercel project `unsubsweep`, served at https://unsubie.tahmid.space. The old `unsubsweep.vercel.app` and `unsubie.vercel.app` hosts 308 to it. |
+| Website | `web/` (Vite), Vercel project `unsubsweep`, served at https://unsubie.tahmid.space. The old `unsubsweep.vercel.app` and `unsubie.vercel.app` hosts 308 to it. |
 | Brand and design system | Figma: https://www.figma.com/design/7QB9fAbGDQAbgUtEZ9jtc8. In the repo: `brand/` (SVG logos), `DESIGN.md`, `docs/brand-guidelines.md` |
 | Store packages | `npm run package` builds `dist/unsubie-<version>.zip` (Chrome, Edge, Opera) and `-firefox.zip` |
 | Store submission steps and rules | `docs/submission.md`, listing copy in `docs/store-listing.md`, images in `docs/store/` |
 | Launch plan | `docs/launch.md` |
-| Architecture | `docs/architecture.svg` (source: `docs/architecture.excalidraw`) |
+| Architecture | `docs/architecture.svg` (source: `docs/architecture.excalidraw`). Drawn for the old all-sender version: the website step, GSAP and the sweep labels are out of date |
 
 ### Figma file contents
 
@@ -35,21 +35,15 @@ Unsubie (formerly UnsubSweep) is a free, MIT-licensed Manifest V3 extension. On 
 ## Run it
 
 ```bash
-npm ci && npm ci --prefix ext && npm test     # 164 tests
-npm run demo                                  # the extension against a stand-in Gmail page
+npm ci && npm ci --prefix ext && npm test
+npm run demo                                  # builds and serves the site (needs web/ installed)
 npm ci --prefix web && npm run build --prefix web && npm run smoke --prefix web
 npm run package                               # store zips in dist/
 ```
 
 ## Pull requests
 
-Everything from the launch work is merged into `main` (#26, which carried #32 and #31, plus #23, #25, #27, #28, #29, #38, #42).
-
-Still open:
-- **#35** Mobile-first layout and required sender selection before unsubscribe. Reviewed, not merged:
-  - Its own description says to wait for a live Gmail test in a throwaway Chrome profile.
-  - It was branched before #26 and conflicts with main in 30+ files. Decide these before rebasing: which brand mark (main has the envelope mark that matches Figma), public `/download/unsubie.zip` or demo-only site, and whether to keep Clarity and Sentry (its `script-src 'self'` CSP blocks both).
-  - The select, review, confirm flow is a real safety gain over the bulk sweep, and its CI passes.
+The launch work is in `main` (#26, which carried #32 and #31, plus #23, #25, #27, #28, #29, #38, #42). #35 (required sender selection, mobile-first site) and #46 (public downloads paused) were brought in together: main's envelope mark, Sentry and Clarity were kept, and the site offers only the demo.
 
 **CI:** tests on Node 22 and 24, CodeQL and the security scan all pass on `main`.
 
@@ -61,7 +55,7 @@ Still open:
   - the privacy policy's only contact (GitHub issues) can't be reached.
 
   Either make the repo public, or change that copy and add a contact email.
-- [ ] **Real Gmail test.** Load `dist/unsubie-<version>.zip` unpacked and run it on a real Manage subscriptions page, then replace the store screenshots with real ones.
+- [ ] **Real Gmail test.** Follow `docs/release-checklist.md` with a throwaway account, then replace the store screenshots with real ones.
 - [ ] **Store submissions.** Chrome Web Store first, then Edge, Opera and Firefox. Follow `docs/submission.md`. Each needs a developer account; Chrome's has a one-time US$5 fee.
 - [ ] **Product Hunt.**
   - Draft launch `1356023` is private, unscheduled, and still named UnsubSweep. Rename it and update the links to unsubie.tahmid.space.

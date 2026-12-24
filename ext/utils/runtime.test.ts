@@ -28,7 +28,7 @@ describe("appendLog", () => {
 });
 
 describe("sweptSenders", () => {
-  it("counts only ok one-click or mailto entries", async () => {
+  it("counts only confirmed mailto dispatches, not legacy opaque posts", async () => {
     store.log = [
       { sender: "A@x.co", method: "one-click", at: 1, ok: true },
       { sender: "b@x.co", method: "none", at: 2, ok: false },
@@ -37,7 +37,7 @@ describe("sweptSenders", () => {
       { sender: "d@x.co", method: "mailto", at: 5, ok: true },
       { sender: "e@x.co", method: "mailto", at: 6, ok: false },
     ];
-    expect([...(await sweptSenders())].sort()).toEqual(["a@x.co", "d@x.co"]);
+    expect([...(await sweptSenders())].sort()).toEqual(["d@x.co"]);
   });
   it("is empty without a log", async () => {
     expect((await sweptSenders()).size).toBe(0);
