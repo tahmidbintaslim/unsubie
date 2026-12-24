@@ -37,6 +37,8 @@ if (serveOnly) {
   const failures = [];
   const routes = ["/", "/try/", "/docs/", "/privacy", "/demo/"];
   try {
+    const download = await fetch(base + "/download/unsubie.zip");
+    if (download.status !== 404) failures.push("Public extension download must return 404 while installation is paused.");
     for (const reducedMotion of ["no-preference", "reduce"]) {
       for (const width of [360, 1280]) {
         const context = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion });

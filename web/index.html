@@ -3,10 +3,10 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Unsubie: unsubscribe from every Gmail newsletter in one click</title>
-  <meta name="description" content="Bulk unsubscribe from Gmail newsletters in one click. Runs in your browser: no inbox access, no servers, no data.">
+  <title>Unsubie: Gmail unsubscribe prototype</title>
+  <meta name="description" content="Try bulk Gmail unsubscribe on a pretend inbox. Public installation is paused for safety testing.">
   <link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Unsubie","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","description":"Free Chrome extension that unsubscribes you from Gmail newsletters in one click. It never reads your email.","url":"https://unsubie.tahmid.space/","image":"https://unsubie.tahmid.space/og.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT"}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Unsubie","applicationCategory":"BrowserApplication","operatingSystem":"Chrome","description":"Gmail unsubscribe prototype. Try the demo on a pretend inbox while public installation is paused.","url":"https://unsubie.tahmid.space/","image":"https://unsubie.tahmid.space/og.jpg","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"license":"https://opensource.org/licenses/MIT"}</script>
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/main.ts"></script>
 </head>
@@ -16,9 +16,9 @@
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <div class="hero-copy">
-        <h1 id="hero-title">Unsubscribe from every newsletter in one click</h1>
-        <p class="lede">A free Chrome extension that clears your Gmail subscriptions for you, and never reads your email.</p>
-        <a class="button" href="/docs/#install">Get Unsubie <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <h1 id="hero-title">Try bulk Gmail unsubscribe</h1>
+        <p class="lede">A Chrome extension prototype for clearing Gmail subscriptions without reading your messages. Try the demo while we finish safety testing.</p>
+        <a class="button" href="/try/">Try the demo <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         <p class="note">Free · No sign-in · Open source</p>
       </div>
 
@@ -53,7 +53,7 @@
         </header>
         <ol class="steps">
           <li><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg><h3>Open Manage subscriptions</h3><p>It's in Gmail's left menu, sometimes under More.</p></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-cursor"/></svg><h3>Press Start sweep</h3><p>Click the Unsubie icon in Chrome, then the button.</p></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-cursor"/></svg><h3>Press Start sweep</h3><p>The prototype starts when you click its button. Try this only in the demo for now.</p></li>
           <li><svg class="icon" aria-hidden="true"><use href="#i-tick"/></svg><h3>Watch the list clear</h3><p>About one sender a second. Stop whenever you like.</p></li>
         </ol>
       </div>
@@ -65,7 +65,7 @@
           <div class="screen-inner">
             <div class="caption">
               <h3>One click clears the whole list</h3>
-              <p>Open Gmail's Manage subscriptions page and press Start sweep. It unsubscribes from each sender, about one a second.</p>
+              <p>The prototype uses Gmail's Manage subscriptions page. Explore how it works in the pretend inbox while safety testing continues.</p>
               <p class="fine">It goes through every sender on the page, and there's no undo.</p>
             </div>
             <div class="show">
@@ -164,14 +164,14 @@
       <div class="wrap">
         <header class="center">
           <h2 id="plans-title">Pricing</h2>
-          <p>Free today. A smarter Pro version is on the way.</p>
+          <p>Free demo today. The extension and Pro are in development.</p>
         </header>
         <div class="plans">
           <div class="plan">
             <h3>Unsubie</h3>
             <p class="price">$0</p>
             <p>For clearing out your subscriptions.</p>
-            <a class="button quiet" href="/docs/#install">Get Unsubie <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="button quiet" href="/try/">Try the demo <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             <ul>
               <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Unsubscribe from every sender in one run</li>
               <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> No sign-in, no account</li>
@@ -211,11 +211,11 @@
       <div class="wrap">
         <div class="faq">
           <div><h3>Does it read my email?</h3><p>No. It only sees the Manage subscriptions page while it runs: the sender names and the buttons. It can't open messages.</p></div>
-          <div><h3>Can I choose which senders to keep?</h3><p>Not yet. A run unsubscribes from every sender on the page, and it can't be undone. Only press Start when you want to leave them all.</p></div>
-          <div><h3>Do I need an account or to pay?</h3><p>No account, no sign-in and no payment. Install it and press Start.</p></div>
+          <div><h3>Can I choose which senders to keep?</h3><p>Not yet. A run unsubscribes from every sender on the page, and it can't be undone. Public installation is paused until selected-sender safety is verified.</p></div>
+          <div><h3>Do I need an account or to pay?</h3><p>No account, sign-in or payment is needed for the demo.</p></div>
           <div><h3>Does it work in my language?</h3><p>Only when Gmail is set to English for now. In other languages it finds nothing to click.</p></div>
           <div><h3>Has it been tested on real Gmail?</h3><p>It's tested on a copy of Gmail's page that we wrote by hand, not yet on a live account. Gmail can change its page at any time.</p></div>
-          <div><h3>Where is the Chrome Web Store link?</h3><p>Coming. Until then you can <a href="/docs/#install">download and install it</a> in about a minute.</p></div>
+          <div><h3>Where is the Chrome Web Store link?</h3><p>Public downloads are paused while we verify sender selection and safe stopping. You can <a href="/try/">try the demo</a> on a pretend inbox.</p></div>
         </div>
         <h2 id="faq-title" class="visually-hidden">Questions</h2>
       </div>
