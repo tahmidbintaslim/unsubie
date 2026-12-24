@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Unsubie help | Using the demo and extension</title>
-  <meta name="description" content="How sender selection, confirmation, stopping and results work in Unsubie.">
+  <meta name="description" content="Unsubie release status, and how sender selection, confirmation, stopping and results work.">
   <link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/main.ts"></script>
@@ -17,6 +17,7 @@
       <details class="toc">
         <summary>On this page</summary>
         <nav aria-label="On this page"><ul>
+          <li><a href="#install">Release status</a></li>
           <li><a href="#getting-started">Getting started</a></li>
           <li><a href="#results">Understanding results</a></li>
           <li><a href="#stopping">Stopping a batch</a></li>
@@ -25,8 +26,10 @@
         </ul></nav>
       </details>
       <article class="prose">
+        <h2 id="install">Release status</h2>
+        <p>Public installation is paused until selected-sender controls and safe stopping are verified on a live Gmail account. Do not run the current prototype against a real Gmail account you care about: unsubscribing can’t be undone.</p>
         <h2 id="getting-started">Getting started</h2>
-        <p><a href="/try/">Try Unsubie on sample senders</a> on any device. The demo doesn’t connect to an inbox. The extension itself is still in testing for desktop Chrome, on Gmail’s English-language Manage subscriptions page. There’s no public store download yet.</p>
+        <p><a href="/try/">Try Unsubie on sample senders</a> on any device. The demo doesn’t connect to an inbox. The extension itself is still in testing for desktop Chrome, on Gmail’s English-language Manage subscriptions page.</p>
         <ol><li>Load sender names and addresses.</li><li>Check only the senders you want to leave and review the addresses.</li><li>Confirm the exact number of requests. Unsubie can’t undo requests you’ve sent.</li></ol>
         <h2 id="results">Understanding results</h2>
         <dl>

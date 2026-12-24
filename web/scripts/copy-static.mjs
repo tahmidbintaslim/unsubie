@@ -1,8 +1,10 @@
 // Ship brand assets, not extension scripts, private fixtures, or install ZIPs.
-import { cpSync, mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 const dist = join(import.meta.dirname, "../dist");
 const repo = join(import.meta.dirname, "../..");
 cpSync(join(repo, "brand"), join(dist, "brand"), { recursive: true });
+// Public install is paused until selected-sender safety is verified.
+rmSync(join(dist, "download", "unsubie.zip"), { force: true });
 mkdirSync(join(dist, "demo"), { recursive: true });
 writeFileSync(join(dist, "demo/index.html"), '<!doctype html><html lang="en"><meta charset="utf-8"><title>Unsubie demo moved</title><link rel="canonical" href="https://unsubie.tahmid.space/try/"><p><a href="/try/">Open the Unsubie demo</a></p></html>\n');

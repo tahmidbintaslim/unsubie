@@ -10,9 +10,16 @@ describe("public preview", () => {
   const demo = doc(read("web/try/index.html"));
   it("uses the simulation as the public call to action", () => {
     expect(home.querySelector(".hero .button").getAttribute("href")).toBe("/try/");
-    expect(home.querySelector("h1").textContent).toContain("Keep the newsletters");
-    expect(home.body.textContent).toContain("No public store download");
-    expect(home.querySelector('[href*="#install"]')).toBeNull();
+    expect(home.querySelector("h1").textContent).toMatch(/Try bulk Gmail unsubscribe/);
+    expect(home.body.textContent).toContain("Public installation is paused");
+    // #install is now the release status section, never an install call to action.
+    for (const link of home.querySelectorAll('[href*="#install"]')) expect(link.textContent.trim()).toBe("Release status");
+  });
+  it("keeps public installation paused and offers the demo instead", () => {
+    const docs = doc(read("web/docs/index.html"));
+    for (const page of [home, docs, demo]) expect(page.querySelector('a[href*="/download/"]')).toBeNull();
+    expect(docs.body.textContent).toMatch(/Public installation is paused/);
+    expect(home.querySelector(".hero-copy a").getAttribute("href")).toBe("/try/");
   });
   it("uses a clearly identified simulation, unchecked choices, and no iframes", () => {
     expect(demo.body.textContent).toMatch(/won’t open Gmail/);
