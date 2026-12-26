@@ -1,6 +1,6 @@
 import { describe, it, expect, vi } from "vitest";
 import { AuthError } from "./gmail";
-import { unsubscribeOne, runBatch, MAX_PER_RUN, type ExecDeps } from "./executor";
+import { unsubscribeOne, runBatch, MAX_PER_RUN, UnverifiedRequest, type ExecDeps } from "./executor";
 
 const mk = (o: Partial<ExecDeps> = {}): ExecDeps => ({
   post: vi.fn(async () => {}),
@@ -18,6 +18,22 @@ describe("unsubscribeOne", () => {
     expect(d.sendRaw).not.toHaveBeenCalled();
     expect(d.openTab).not.toHaveBeenCalled();
   });
+  it("does not record an unverified post as successful or attempt a fallback", async () => {
+    const d = mk({ post: async () => { throw new UnverifiedRequest(); } });
+    const result = await unsubscribeOne("a", { oneClickUrl: "https://x/u", mailto: "mailto:u@a.co", url: "https://x" }, d);
+    expect(result).toMatchObject({ method: "one-click", ok: false });
+    expect(d.sendRaw).not.toHaveBeenCalled();
+    expect(d.openTab).not.toHaveBeenCalled();
+  });
+
+  it("stops before another dispatch when Stop arrives during a POST", async () => {
+    const controller = new AbortController();
+    const d = mk({ post: async () => { controller.abort(); throw new Error("aborted"); } });
+    await unsubscribeOne("a", { oneClickUrl: "https://x/u", mailto: "mailto:u@a.co", url: "https://x" }, d, controller.signal);
+    expect(d.sendRaw).not.toHaveBeenCalled();
+    expect(d.openTab).not.toHaveBeenCalled();
+  });
+
   it("falls back to mailto", async () => {
     const d = mk({ post: vi.fn(async () => { throw new Error("net"); }) });
     const e = await unsubscribeOne("a", { oneClickUrl: "https://x/u", mailto: "mailto:u@a.co?subject=unsub&body=hi%20there" }, d);

@@ -54,7 +54,7 @@ Figtree Variable, self-hosted. Headings 720–750 weight, tight tracking. Body 1
 - Keep clear space of a quarter of the mark's width on every side.
 - Minimum size 16px. Don't recolour, rotate or crop the tile into a circle.
 - The wordmark is "Unsubie", one word, capital U and S.
-- The extension icons and store images are generated from these files: `npm run icons`, then `npm run store-assets`.
+- The extension icons are generated from these files with `npm run icons`. Store images are captured by hand; see `docs/release-checklist.md`.
 - Figma: [Unsubie Brand](https://www.figma.com/design/7QB9fAbGDQAbgUtEZ9jtc8) has the brand board, logo and icon components, colour variables and Figtree text styles. The SVGs in `brand/` stay the source of truth for code.
 
 ## Icons

@@ -7,6 +7,10 @@ for (const a of document.querySelectorAll<HTMLAnchorElement>(".site-head nav a")
   if (here && href === here) a.setAttribute("aria-current", "page");
 }
 
+// The help page's contents list starts open where it sits beside the text.
+const toc = document.querySelector<HTMLDetailsElement>("details.toc");
+if (toc && matchMedia("(min-width: 900px)").matches) toc.open = true;
+
 const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // The hero demo: a pretend subscriptions list the visitor can sweep. Works without GSAP.

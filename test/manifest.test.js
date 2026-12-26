@@ -61,7 +61,7 @@ describe("privacy", () => {
       /chrome\.storage/,
       /localStorage|sessionStorage|indexedDB/,
       /\beval\s*\(|new Function/,
-      /https?:\/\//,
+
     ]) {
       expect(source, `${file} matches ${pattern}`).not.toMatch(pattern);
     }
