@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
+import { createWindow, loadScript } from "./dom.js";
 import { A, B, C, fixture, row } from "./selection-fixture.js";
+
+const POLL = 100; // The wait between looks for Gmail's dialog.
+const tick = () => new Promise((resolve) => setImmediate(resolve));
 
 describe("selected-sender unsubscribe", () => {
   it("uses distinct addresses even when senders have the same name", async () => {
@@ -35,7 +39,8 @@ describe("selected-sender unsubscribe", () => {
 
   it("stops on an account switch while waiting for a dialog", async () => {
     const { win, open, start, log } = fixture({ delay: true });
-    const result = await start([A, C], { sleep: async () => {
+    const result = await start([A, C], { sleep: async (ms) => {
+      if (ms !== POLL) return;
       win.history.replaceState({}, "", "/mail/u/1/#sub");
       open(A);
     } }).done;
@@ -45,7 +50,8 @@ describe("selected-sender unsubscribe", () => {
 
   it("stops if the visible account changes in place", async () => {
     const { doc, start, open, log } = fixture({ delay: true });
-    const result = await start([A], { sleep: async () => {
+    const result = await start([A], { sleep: async (ms) => {
+      if (ms !== POLL) return;
       doc.querySelector("a").setAttribute("aria-label", "Google Account: other@example.com");
       open(A);
     } }).done;
@@ -56,7 +62,8 @@ describe("selected-sender unsubscribe", () => {
   it("does not click a late confirmation after Stop", async () => {
     const { start, open, log } = fixture({ delay: true });
     let resume;
-    const run = start([A, B], { sleep: () => new Promise((resolve) => { resume = resolve; }) });
+    const run = start([A, B], { sleep: (ms) => ms === POLL ? new Promise((resolve) => { resume = resolve; }) : undefined });
+    await tick();
     run.stop();
     open(A);
     resume();
@@ -64,16 +71,19 @@ describe("selected-sender unsubscribe", () => {
     expect(log).toEqual([["row", A]]);
   });
 
-  it("doesn't advance after a cancellation during the first Gmail click", async () => {
-    const { start, doc, log } = fixture();
-    let release;
-    const run = start([A, B], { sleep: () => new Promise((resolve) => { release = resolve; }) });
-    // The first await yields before confirmation, even if opening was synchronous.
+  it("clicks nothing when stopped before the first row", async () => {
+    const { start, log } = fixture();
+    const run = start([A, B]);
     run.stop();
+    expect((await run.done).phase).toBe("stopped");
+    expect(log).toEqual([]);
+  });
+
+  it("does not start the next sender after Stop", async () => {
+    const { start, log } = fixture();
+    const run = start([A, B], { sleep: async (ms) => { if (ms === 600) run.stop(); } });
     await run.done;
-    expect(release).toBeUndefined();
-    expect(doc.querySelector('[role="dialog"]')).toBeTruthy();
-    expect(log).toEqual([["row", A]]);
+    expect(log).toEqual([["row", A], ["confirm", A]]);
   });
 
   it("ignores ambiguous rows and unsupported pages", () => {
@@ -82,5 +92,92 @@ describe("selected-sender unsubscribe", () => {
     expect(api.preview(doc).entries.map(({ id }) => id)).toEqual([A, C]);
     win.location.hash = "#sub/message-id";
     expect(api.preview(doc).entries).toBeUndefined();
+  });
+});
+
+// Shapes Gmail is thought to use. None of these has been checked on a real inbox yet.
+describe("other shapes of the page", () => {
+  const plainRow = (name, id = "", count = "") => `<li><a href="#sub_m/x"><span>${name}</span><span>${id}</span><span>${count}</span><button>Unsubscribe</button></a></li>`;
+  const page = (rows, dialog, { path = "?tab=rm&ogbl", lang = "en" } = {}) => {
+    const win = createWindow({ url: `https://mail.google.com/mail/u/0/${path}#sub`, body: `<div role="main"><ul>${rows.join("")}</ul></div>` });
+    const doc = win.document;
+    doc.documentElement.lang = lang;
+    const log = [];
+    doc.querySelectorAll("li button").forEach((button) => button.addEventListener("click", () => {
+      const name = button.closest("li").querySelector("span").textContent;
+      log.push(`row ${name}`);
+      const holder = doc.createElement("div");
+      holder.innerHTML = dialog(name);
+      holder.querySelectorAll("button").forEach((action) => action.addEventListener("click", () => { log.push(action.textContent); holder.remove(); }));
+      holder.addEventListener("keydown", (event) => { if (event.key === "Escape") { log.push("Escape"); holder.remove(); } });
+      doc.body.append(holder);
+    }));
+    doc.addEventListener("click", (event) => { if (!event.defaultPrevented && event.target.closest("a")) log.push("followed the row link"); });
+    loadScript(win, "unsubscriber.js");
+    const api = win.GmailUnsubscriber;
+    const run = (id) => {
+      const { ref, entries } = api.preview(doc);
+      return api.runSelection({ doc, location: win.location, ref, entries: entries.filter((entry) => entry.id === id), sleep: async () => {} }).done;
+    };
+    return { api, doc, log, run };
+  };
+  const ask = (name) => `<div role="dialog"><h3>Unsubscribe from ${name}?</h3><button>Cancel</button><button>Unsubscribe</button></div>`;
+
+  it("reads a list opened with Gmail's usual query string, with email counts", () => {
+    const { api, doc } = page([plainRow("Shop", A, "1,204 emails"), plainRow("News", B)], ask);
+    expect(api.preview(doc).entries).toEqual([{ id: A, label: "Shop", count: 1204 }, { id: B, label: "News", count: null }]);
+  });
+
+  it("presses a button inside the row's link without opening the messages", async () => {
+    const { run, log } = page([plainRow("Shop", A), plainRow("News", B)], ask);
+    expect((await run(B)).results[0].outcome).toBe("Request sent");
+    expect(log).toEqual(["row News", "Unsubscribe"]);
+  });
+
+  it.each([
+    ["no role", (name) => `<div><div><p>Unsubscribe from ${name}?</p><div><button>Cancel</button><button>Unsubscribe</button></div></div></div>`],
+    ["only Gmail's class", (name) => `<div class="Kj-JD"><p>${name}</p><button>Cancel</button><button>Unsubscribe</button></div>`],
+  ])("finds a dialog with %s", async (_, dialog) => {
+    const { run, log } = page([plainRow("Shop", A), plainRow("News", B)], dialog);
+    expect((await run(A)).phase).toBe("done");
+    expect(log).toEqual(["row Shop", "Unsubscribe"]);
+  });
+
+  it("lists rows that show only a name", async () => {
+    const { run, log } = page([plainRow("Shop"), plainRow("News")], ask);
+    expect((await run("name:Shop")).phase).toBe("done");
+    expect(log).toEqual(["row Shop", "Unsubscribe"]);
+  });
+
+  it("does not take a dialog about a longer or shorter name", async () => {
+    const rows = [plainRow("Shop", A), plainRow("Shop Outlet", B)];
+    for (const [id, other] of [[A, "Shop Outlet"], [A, "Shopping News"], [B, "Shop"]]) {
+      const { run, log } = page(rows, () => ask(other));
+      expect((await run(id)).phase).toBe("stopped");
+      expect(log).toHaveLength(1);
+    }
+  });
+
+  it("still leaves a sender whose name starts another sender's name", async () => {
+    const { run, log } = page([plainRow("Shop", A), plainRow("Shop Outlet", B)], ask);
+    expect((await run(A)).phase).toBe("done");
+    expect((await run(B)).phase).toBe("done");
+    expect(log).toEqual(["row Shop", "Unsubscribe", "row Shop Outlet", "Unsubscribe"]);
+  });
+
+  it("never blocks a sender or opens its website", async () => {
+    const { run, log } = page([plainRow("Shop", A)], (name) => `<div role="dialog"><h3>${name}</h3><button>Go to website</button><button>Block instead</button></div>`);
+    expect((await run(A)).results[0].outcome).toBe("Needs manual action");
+    expect(log).toEqual(["row Shop", "Escape"]);
+  });
+
+  it("skips a row with two addresses", () => {
+    const { api, doc } = page([plainRow("Shop", `${A} ${B}`), plainRow("News", C)], ask);
+    expect(api.preview(doc).entries.map(({ id }) => id)).toEqual([C]);
+  });
+
+  it("says why a list in another language is empty", () => {
+    const { api, doc } = page([], ask, { lang: "bn" });
+    expect(api.preview(doc).message).toMatch(/English/);
   });
 });

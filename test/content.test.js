@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { loadScript } from "./dom.js";
 import { A, B, fixture } from "./selection-fixture.js";
 
@@ -53,8 +53,7 @@ describe("one-use selection approval", () => {
     const { token } = send("PREVIEW");
     expect(send("CONFIRM", { token, ids: [B] }).state.phase).toBe("running");
     expect(send("CONFIRM", { token, ids: [A] }).message).toBeTruthy();
-    await new Promise((resolve) => setImmediate(resolve));
-    expect(log).toEqual([["row", B], ["confirm", B]]);
+    await vi.waitFor(() => expect(log).toEqual([["row", B], ["confirm", B]]));
     expect(send("CONFIRM", { token, ids: [A] }).message).toBeTruthy();
   });
 });

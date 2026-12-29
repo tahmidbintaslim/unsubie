@@ -19,7 +19,7 @@ Productivity (Workflow & Planning). English.
 
 ## Detailed description
 
-In English-language desktop Gmail, open Manage subscriptions and load senders in Unsubie. Check only the addresses you want to leave. Review the selection, then confirm the exact number of requests.
+In English-language desktop Gmail, click Unsubie to open Manage subscriptions and list your senders. Tick only the ones you want to leave. Review the selection, then confirm the exact number of requests.
 
 Unsubie stops if it can’t match Gmail’s confirmation to the selected sender. You can stop a batch, but requests already sent can’t be undone. Results distinguish requests sent, senders needing manual action, and senders not processed.
 
@@ -30,7 +30,7 @@ Unsubie is not affiliated with or endorsed by Google. Gmail is a trademark of Go
 ## Privacy practices
 
 - **Single purpose:** Preview selected Gmail subscription senders and send explicitly authorized unsubscribe requests inside Gmail.
-- **Permissions:** `activeTab` identifies the currently selected Gmail tab; `scripting` loads the bundled handler when the user requests a preview.
+- **Permissions:** `activeTab` identifies the currently selected Gmail tab; `scripting` loads the bundled handler when the user opens Unsubie on Gmail.
 - **Data handled locally:** The Gmail account label, sender names and email addresses, and the Manage subscriptions page needed to verify the selection. Treat this as personally identifiable information and website content in the Store disclosure even though it stays in tab memory. No OAuth, remote code, or persistent storage.
 - **Remote code:** No, I am not using remote code.
 - **Certifications:** not sold to third parties, not used for unrelated purposes, not used for creditworthiness or lending. Edge Partner Center asks the same questions; give the same answers.

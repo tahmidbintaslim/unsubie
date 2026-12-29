@@ -53,24 +53,24 @@ const A="alpha@newsletter.example", B="beta@newsletter.example", C="gamma@newsle
     runtime:{id:"fixture",onMessage:{addListener:(listener)=>{window.deliverProgress=(msg)=>listener(msg,{id:"fixture",tab:{id:7},frameId:0});}}}};
   },{original});
   await popup.goto("https://popup.example/");
-  await popup.getByRole("button",{name:"Load senders"}).click();
-  await popup.getByText(/3 verified senders/).waitFor();
+  await popup.getByText("3 senders on this page").waitFor();
   assert.equal(await popup.locator('input:checked').count(),0);
   await popup.getByRole("checkbox",{name:new RegExp(B)}).check();
   await popup.getByRole("button",{name:"Review 1 selected"}).click();
   assert.match(await popup.locator("#reviewNames").textContent(),new RegExp(B));
   assert.equal(log.length,0);
-  await popup.getByRole("button",{name:"Send 1 unsubscribe request"}).click();
+  await popup.getByRole("button",{name:"Unsubscribe from 1"}).click();
   if(mode==="stop") await popup.getByRole("button",{name:"Stop",exact:true}).waitFor();
   if(mode==="stop"){
+   while(!log.length)await popup.waitForTimeout(50);
    await popup.getByRole("button",{name:"Stop",exact:true}).click();
    await popup.waitForTimeout(1000);
    assert.deepEqual(log,[["row",B]]);
   }else if(mode==="normal"){
-   await popup.getByText(/Request sent/,{exact:false}).last().waitFor();
+   await popup.getByText("Request sent",{exact:true}).waitFor();
    assert.deepEqual(log,[["row",B],["confirm",B]]);
   }else{
-   await popup.getByText(/^Stopped:/).waitFor();
+   await popup.getByText(/Stopped:/).waitFor();
    assert.deepEqual(log,[["row",B]]);
   }
   assert.equal(await popup.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);

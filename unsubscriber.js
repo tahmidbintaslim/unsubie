@@ -1,115 +1,204 @@
-// Shared by the extension and the synthetic demo. No network or storage.
+// Reads Gmail's Manage subscriptions page and unsubscribes from the senders the
+// user picked. Shared by the extension and its tests. No network or storage.
+// It must stay a classic script (no import/export): chrome.scripting cannot
+// inject modules.
+//
+// Gmail publishes no contract for this page, so the reader accepts several
+// shapes (a button inside the row's link, a dialog without an ARIA role, a row
+// that shows only a name). The safety rule is the same for all of them: click
+// Unsubscribe in a dialog only when that dialog names the sender that was picked.
 (() => {
   if (globalThis.GmailUnsubscriber) return;
   const MAX_SENDERS = 50;
   const ROW = '[role="listitem"], [role="row"], li, tr';
-  const DIALOG = '[role="dialog"], [role="alertdialog"], [aria-modal="true"]';
+  const DIALOG = '[role="dialog"], [role="alertdialog"], [aria-modal="true"], .Kj-JD';
   const BUTTON = 'button, [role="button"]';
-  const HEADING = 'h1, h2, h3, [role="heading"]';
-  const address = /[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
-  const mailIds = (text) => [...new Set((text.match(address) || []).map((email) => email.split("@").map((part, i) => i === 1 ? part.toLowerCase() : part).join("@")))];
-  const clean = (text) => text.replace(/\s+/g, " ").trim();
-  const visible = (element) => !!(element?.isConnected && element.getBoundingClientRect().width && element.getBoundingClientRect().height &&
-    !element.closest('[hidden], [inert], [aria-hidden="true"]') && element.ownerDocument.defaultView.getComputedStyle(element).visibility === "visible");
+  const CONTROL = `${BUTTON}, a`;
+  const ADDRESS = /[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
+  const COUNT = /(\d[\d,.]*)\+?\s+(?:recent\s+)?(?:emails?|messages?)\b/i;
+  const MODIFIED_COUNT = /^(?:fewer than |less than |more than |about )?\d[\d,.]*\+?\s+(?:recent\s+)?(?:emails?|messages?)\b/i;
+
+  const clean = (text) => (text || "").replace(/\s+/g, " ").trim();
+  // The domain is case-insensitive, the part before @ is not.
+  const mailIds = (text) => [...new Set(((text || "").match(ADDRESS) || []).map((email) => {
+    const at = email.lastIndexOf("@");
+    return email.slice(0, at) + email.slice(at).toLowerCase();
+  }))];
+  const visible = (element) => {
+    if (!element?.isConnected || element.closest('[hidden], [inert], [aria-hidden="true"]')) return false;
+    const { width, height } = element.getBoundingClientRect();
+    return width > 0 && height > 0 && element.ownerDocument.defaultView.getComputedStyle(element).visibility === "visible";
+  };
   const shown = (root, selector) => [...root.querySelectorAll(selector)].filter(visible);
-  const label = (element) => clean(element.getAttribute("aria-label") || element.textContent).toLowerCase();
-  const actionable = (element) => !element.closest('a, [aria-disabled="true"], :disabled');
-  const dialogs = (doc) => shown(doc, DIALOG);
+  const label = (element) => clean(element.getAttribute("aria-label") || element.textContent);
+  const says = (element, word) => [element.getAttribute("aria-label"), element.textContent].some((text) => clean(text).toLowerCase() === word);
+  const enabled = (element) => !element.closest('[aria-disabled="true"], :disabled');
+
   const isGmailView = (loc) => loc?.origin === "https://mail.google.com" &&
-    /^\/mail\/u\/\d+\/$/.test(loc.pathname) && /^#sub(?:scriptions)?\/?$/i.test(loc.hash) && !loc.search;
+    /^\/mail\/u\/\d+\/?$/.test(loc.pathname) && /^#sub(?:scriptions)?\/?$/i.test(loc.hash);
+
+  // Gmail responds to the press as well as the click, so send the full sequence.
+  const press = (element) => {
+    const win = element.ownerDocument.defaultView;
+    const Pointer = win.PointerEvent || win.MouseEvent;
+    const options = { bubbles: true, cancelable: true, view: win };
+    element.focus?.();
+    element.dispatchEvent(new Pointer("pointerdown", options));
+    element.dispatchEvent(new win.MouseEvent("mousedown", options));
+    element.dispatchEvent(new Pointer("pointerup", options));
+    element.dispatchEvent(new win.MouseEvent("mouseup", options));
+    element.click();
+  };
+
+  // "Go to website" dialogs may offer no Cancel, only "Block instead".
+  const dismiss = (box) => {
+    const win = box.ownerDocument.defaultView;
+    for (const type of ["keydown", "keyup"]) box.dispatchEvent(new win.KeyboardEvent(type, { key: "Escape", code: "Escape", keyCode: 27, bubbles: true, cancelable: true }));
+  };
+
+  // A row button can sit inside the link that opens the sender's messages. Only
+  // the link is cancelled: stopping the event would hide the click from Gmail.
+  const blockRowLink = (event) => {
+    const link = event.target?.closest?.("a[href]");
+    if (link && /#(?:sub_m|search\/from)/i.test(link.href)) event.preventDefault();
+  };
+
+  const isRowButton = (element) => enabled(element) && !element.closest(DIALOG) &&
+    /^unsubscribe(?: from .+)?$/i.test(label(element)) &&
+    !shown(element.parentElement, CONTROL).some((other) => says(other, "cancel"));
+
+  // The open dialog, or null. A dialog without a role is the closest box around a
+  // visible Cancel button that also holds an action and none of the sender rows.
+  const describe = (box) => {
+    const controls = shown(box, CONTROL).filter(enabled);
+    const only = (word) => {
+      const found = controls.filter((element) => says(element, word));
+      return found.length === 1 ? found[0] : null;
+    };
+    return { box, confirm: only("unsubscribe"), website: only("go to website"), close: only("cancel") || only("close") };
+  };
+  const dialogs = (doc) => {
+    const marked = shown(doc, DIALOG).filter((box, _, all) => !all.some((other) => other !== box && other.contains(box)));
+    if (marked.length) return marked.map(describe);
+    const rowButtons = shown(doc, BUTTON).filter(isRowButton);
+    for (const cancel of shown(doc, CONTROL).filter((element) => says(element, "cancel"))) {
+      let box = cancel.parentElement;
+      for (let depth = 0; box && box !== doc.body && depth < 4; depth += 1, box = box.parentElement) {
+        if (rowButtons.some((button) => box.contains(button))) break;
+        const found = describe(box);
+        // Climb one more level when the buttons sit apart from the text that names the sender.
+        if (found.confirm || found.website) {
+          const parent = box.parentElement;
+          const wider = parent && parent !== doc.body && !rowButtons.some((button) => parent.contains(button));
+          return [wider ? describe(parent) : found];
+        }
+      }
+    }
+    return [];
+  };
+
+  const accountOf = (doc) => {
+    const ids = shown(doc, '[aria-label^="Google Account"]').flatMap((element) => mailIds(element.getAttribute("aria-label")));
+    return new Set(ids).size === 1 ? ids[0] : null;
+  };
+
+  const rowOf = (button, buttons, main) => {
+    const holdsOther = (element) => buttons.some((other) => other !== button && element.contains(other));
+    const semantic = button.closest(ROW);
+    if (semantic && main.contains(semantic) && !holdsOther(semantic)) return semantic;
+    let row = button;
+    while (row.parentElement && row.parentElement !== main && !holdsOther(row.parentElement)) row = row.parentElement;
+    return row;
+  };
+
+  // The row's address, from Gmail's own attributes first, then from what is on screen.
+  const addressOf = (row, account) => {
+    const nodes = [row, ...row.querySelectorAll("[email], [data-hovercard-id], [title], [aria-label], a[href]")];
+    const from = (names) => new Set(nodes.flatMap((node) => names.flatMap((name) => {
+      let value = node.getAttribute(name) || "";
+      if (name === "href") {
+        if (!/#search\/from/i.test(value)) return [];
+        try { value = decodeURIComponent(value.split(/from(?:%3a|:)/i).pop()); } catch { return []; }
+      }
+      return mailIds(value);
+    })).filter((id) => id !== account));
+    for (const ids of [from(["email", "data-hovercard-id", "href"]), from(["title", "aria-label"]), new Set(mailIds(textOf(row).join(" ")))]) {
+      if (ids.size === 1) return [...ids][0];
+      if (ids.size > 1) return undefined; // Two addresses in one row: not safe to guess.
+    }
+    return null;
+  };
+  const textOf = (row) => {
+    const walker = row.ownerDocument.createTreeWalker(row, 4); // SHOW_TEXT
+    const parts = [];
+    for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+      const text = clean(node.textContent);
+      if (text && visible(node.parentElement) && !node.parentElement.closest(BUTTON)) parts.push(text);
+    }
+    return parts;
+  };
+
+  const rows = (main, account) => {
+    const buttons = shown(main, BUTTON).filter(isRowButton);
+    const found = buttons.map((button) => {
+      const row = rowOf(button, buttons, main);
+      const text = textOf(row);
+      const address = addressOf(row, account);
+      const named = /^unsubscribe from (.+)$/i.exec(label(button))?.[1];
+      // Skip the one-letter avatar, the address and the email count.
+      const name = named || text.find((part) => part.length > 1 && !mailIds(part).length && !MODIFIED_COUNT.test(part)) || address;
+      if (address === undefined || !name) return null;
+      const count = COUNT.exec(text.join(" "));
+      return { id: address || `name:${name}`, label: name, count: count ? Number(count[1].replace(/\D/g, "")) : null, button };
+    }).filter(Boolean);
+    return found.filter(({ id }) => found.filter((other) => other.id === id).length === 1);
+  };
 
   const capture = (doc, location = doc.defaultView.location) => {
     if (!isGmailView(location)) return null;
-    const headings = shown(doc, HEADING).filter((element) => label(element) === "manage subscriptions");
-    const main = headings.length === 1 && headings[0].closest('main, [role="main"]');
-    const accounts = shown(doc, '[aria-label^="Google Account:"]').flatMap((element) => mailIds(element.getAttribute("aria-label")));
-    if (!main || new Set(accounts).size !== 1) return null;
-    return { url: location.href, account: accounts[0], main };
+    // Gmail keeps earlier views in the page, hidden.
+    const mains = shown(doc, 'main, [role="main"]').filter((main) => shown(main, BUTTON).some(isRowButton));
+    return mains.length === 1 ? { url: location.href, account: accountOf(doc), main: mains[0] } : null;
   };
+  const matches = (doc, location, reference) => isGmailView(location) && location.href === reference.url &&
+    visible(reference.main) && accountOf(doc) === reference.account;
 
-  const rows = (main) => {
-    const candidates = [];
-    for (const button of shown(main, BUTTON)) {
-      const wording = label(button);
-      if (button.closest(DIALOG) || !actionable(button) || !/^unsubscribe(?: from .+)?$/.test(wording)) continue;
-      const row = button.closest(ROW);
-      if (!row || !main.contains(row)) continue;
-      const links = shown(row, "a[href]").filter((link) => {
-        try {
-          const href = new URL(link.href);
-          return href.origin === "https://mail.google.com" && href.pathname === row.ownerDocument.defaultView.location.pathname &&
-            (/^#sub_m/i.test(href.hash) || /^#search\/from(?:%3a|:)/i.test(href.hash));
-        } catch { return false; }
-      });
-      if (links.length !== 1) continue;
-      const nodes = row.ownerDocument.createTreeWalker(links[0], 4); // SHOW_TEXT
-      const ids = new Set();
-      for (let node = nodes.nextNode(); node; node = nodes.nextNode()) {
-        const value = clean(node.textContent);
-        const found = mailIds(value);
-        if (visible(node.parentElement) && found.length === 1 && found[0] === value.replace(/@(.+)$/, (_, domain) => `@${domain.toLowerCase()}`)) ids.add(found[0]);
-      }
-      if (ids.size !== 1) continue;
-      const [id] = ids;
-      const senderLabel = wording === "unsubscribe" ? id : clean((button.getAttribute("aria-label") || button.textContent).slice("unsubscribe from ".length));
-      candidates.push({ id, label: senderLabel, button });
-    }
-    const counts = new Map();
-    for (const entry of candidates) counts.set(entry.id, (counts.get(entry.id) ?? 0) + 1);
-    return candidates.filter(({ id }) => counts.get(id) === 1);
-  };
-
-  const matches = (doc, location, reference) => {
-    const current = capture(doc, location);
-    return current && current.url === reference.url && current.account === reference.account && current.main === reference.main;
-  };
-
-  const preview = (doc, location) => {
+  const preview = (doc, location = doc.defaultView.location) => {
+    if (!isGmailView(location)) return { message: "Open Gmail’s Manage subscriptions page first." };
+    if (dialogs(doc).length) return { message: "Close the open Gmail dialog, then load your senders again." };
     const ref = capture(doc, location);
-    if (!ref) return { message: "Open Manage subscriptions in English-language desktop Gmail. Unsubie must be able to verify the account." };
-    if (dialogs(doc).length) return { message: "Close the open Gmail dialog, then reload senders." };
-    const entries = rows(ref.main).slice(0, MAX_SENDERS).map(({ id, label }) => ({ id, label }));
-    if (!entries.length) return { message: "No senders could be verified on this page. No requests were sent." };
-    return { ref, entries };
+    const entries = ref ? rows(ref.main, ref.account).map(({ id, label, count }) => ({ id, label, count })) : [];
+    if (entries.length) return { ref, entries };
+    const lang = doc.documentElement.lang;
+    if (lang && !/^en/i.test(lang)) return { message: "Unsubie reads Gmail in English for now. Switch Gmail’s display language to English in Settings and try again." };
+    return { message: "No senders found on this page. If Gmail is still loading, try again in a moment." };
   };
 
-  const verifiedDialog = (doc, id) => {
-    const open = dialogs(doc);
-    if (open.length !== 1) return null;
-    const box = open[0];
-    const knownLabelIds = (box.getAttribute("aria-labelledby") || "").split(/\s+/).filter(Boolean);
-    const byId = knownLabelIds.map((key) => [...doc.querySelectorAll("[id]")].filter((element) => element.id === key));
-    if (byId.some((elements) => elements.length !== 1 || !box.contains(elements[0]) || !visible(elements[0]))) return null;
-    const title = clean(byId.length ? byId.map(([element]) => element.textContent).join(" ") :
-      box.getAttribute("aria-label") || shown(box, HEADING).map((element) => element.textContent).join(" "));
-    const ids = mailIds(title);
-    if (!/^unsubscribe from /i.test(title) || ids.length !== 1 || ids[0] !== id) return null;
-    const controls = shown(box, BUTTON).filter(actionable);
-    const exact = (word) => controls.filter((element) => label(element) === word);
-    const confirm = exact("unsubscribe"), cancel = exact("cancel");
-    const website = shown(box, 'a, button, [role="button"]').filter((element) => label(element) === "go to website");
-    if (cancel.length !== 1) return null;
-    if (confirm.length === 1 && website.length === 0) return { box, confirm: confirm[0] };
-    if (confirm.length === 0 && website.length === 1) return { box, cancel: cancel[0] };
-    return null;
+  // The dialog must name the picked sender: by address, or by a name no other row uses.
+  const names = (dialog, sender, all, account) => {
+    const text = `${dialog.box.getAttribute("aria-label") || ""} ${textOf(dialog.box).join(" ")}`;
+    const ids = mailIds(text).filter((id) => id !== account);
+    if (ids.length) return ids.length === 1 && ids[0] === sender.id;
+    // "Shop" must not pass for a dialog about "Shop Outlet" or "Shopping News".
+    const has = (name) => new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(text);
+    const rivals = all.filter((other) => other.id !== sender.id && other.label.length >= sender.label.length);
+    return has(sender.label) && !rivals.some((other) => has(other.label));
   };
 
   const runSelection = ({ doc, location, ref, entries, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), onProgress = () => {} }) => {
     let phase = "running";
-    let message = "Sending requests for the selected senders.";
-    const results = entries.map((entry) => ({ ...entry, outcome: "Not processed" }));
+    let message = "Sending requests for the senders you picked.";
+    const results = entries.map(({ id, label }) => ({ id, label, outcome: "Not processed" }));
     const snapshot = () => ({ phase, message, results: results.map((entry) => ({ ...entry })) });
     const publish = () => onProgress(snapshot());
     const halt = (text) => {
-      if (phase === "running") {
-        phase = "stopped";
-        message = text;
-        publish();
-      }
+      if (phase !== "running") return;
+      phase = "stopped";
+      message = text;
+      publish();
     };
     const active = () => {
-      if (phase !== "running") return false;
-      if (!matches(doc, location, ref)) halt("Stopped: Gmail’s view or account changed. Reload senders before trying again.");
+      if (phase === "running" && !matches(doc, location, ref)) halt("Stopped: Gmail’s page or account changed. Load your senders again to continue.");
       return phase === "running";
     };
     const waitFor = async (check) => {
@@ -121,46 +210,54 @@
     };
 
     const done = (async () => {
+      doc.addEventListener("click", blockRowLink, { capture: true });
       publish();
       try {
-        for (const result of results) {
+        for (const [index, result] of results.entries()) {
+          if (index) await sleep(600);
           if (!active()) break;
-          if (dialogs(doc).length) { halt("Stopped: a Gmail dialog was already open. No further requests were sent."); break; }
-          const candidate = rows(ref.main).find((entry) => entry.id === result.id && entry.label === result.label);
-          if (!candidate) { halt("Stopped: a selected sender changed or could not be identified."); break; }
-          candidate.button.click();
+          if (dialogs(doc).length) { halt("Stopped: a Gmail dialog was already open. No more requests were sent."); break; }
+          const listed = rows(ref.main, ref.account);
+          const sender = listed.find((entry) => entry.id === result.id && entry.label === result.label);
+          if (!sender) { halt(`Stopped: ${result.label} is no longer on the page.`); break; }
+          sender.button.scrollIntoView?.({ block: "center" });
+          await sleep(250);
+          if (!active()) break;
+          press(sender.button);
           if (!(await waitFor(() => dialogs(doc).length > 0))) {
-            halt("Stopped: Gmail did not show a verifiable confirmation. No further requests were sent.");
+            halt("Stopped: Gmail did not ask for confirmation. Check that sender in Gmail before you try again.");
             break;
           }
           if (!active()) break;
-          const dialog = verifiedDialog(doc, result.id);
-          if (!dialog) { halt("Stopped: the confirmation couldn’t be matched to the selected address. Review Gmail manually."); break; }
-          if (dialog.confirm) {
-            // Count what we actually do, not delivery or completion by the sender.
-            dialog.confirm.click();
-            result.outcome = "Request sent";
-          } else {
-            dialog.cancel.click();
-            result.outcome = "Needs manual action";
+          const open = dialogs(doc);
+          const dialog = open.length === 1 && names(open[0], sender, listed, ref.account) ? open[0] : null;
+          if (!dialog || !!dialog.confirm === !!dialog.website) {
+            halt(`Stopped: Gmail’s confirmation could not be matched to ${result.label}. Nothing was sent for it.`);
+            break;
           }
+          // This counts what was clicked. The sender decides when the emails stop.
+          if (dialog.confirm || dialog.close) press(dialog.confirm || dialog.close);
+          else dismiss(dialog.box);
+          result.outcome = dialog.confirm ? "Request sent" : "Needs manual action";
           publish();
           if (!(await waitFor(() => dialogs(doc).length === 0))) {
-            halt("Stopped: the Gmail dialog did not close. Check Gmail before retrying.");
+            halt("Stopped: the Gmail dialog did not close. Check Gmail before you try again.");
             break;
           }
         }
         if (phase === "running") {
           phase = "done";
-          message = "Finished checking the selection. Requests may take time to take effect.";
+          message = "Done.";
           publish();
         }
       } catch {
-        halt("Stopped after an unexpected error. Check Gmail before retrying.");
+        halt("Stopped after an unexpected error. Check Gmail before you try again.");
+      } finally {
+        doc.removeEventListener("click", blockRowLink, { capture: true });
       }
       return snapshot();
     })();
-    return { done, stop: () => halt("Stopped. Any requests already sent can’t be undone."), getState: snapshot };
+    return { done, stop: () => halt("Stopped. Requests already sent can’t be taken back."), getState: snapshot };
   };
   globalThis.GmailUnsubscriber = Object.freeze({ MAX_SENDERS, isGmailView, preview, matches, runSelection });
 })();
