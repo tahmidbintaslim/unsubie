@@ -1,6 +1,6 @@
 # Store submission: Unsubie v1
 
-> Release gate: do not submit this build until the [release checklist](release-checklist.md) passes. The previous all-sender screenshots are obsolete; capture the updated extension with a disposable account and no private data. The website simulation is not a substitute for live Gmail verification.
+> Before submitting, work through the [release checklist](release-checklist.md). The screenshots show the real popup with invented senders.
 
 Checked against each store's published rules on 17 November 2026. The source for each rule is linked so you can recheck before submitting, because stores change their rules.
 
@@ -21,14 +21,14 @@ npm run package
 
 ## Before any submission
 
-1. **Run it once on a real Gmail account.** Load it unpacked, click the Unsubie icon, open Manage subscriptions from it, choose a few senders and confirm. Use an account where losing every subscription is fine. So far it has only run on a hand-written copy of the page, and reviewers will run it on real Gmail.
-2. **Take real screenshots while you do that.** Our current screenshots come from the demo, with the Gmail pane labelled as a stand-in. Chrome's rules ask for screenshots that are accurate and full bleed, so 1280×800 captures of the real Manage subscriptions page with the popup open are safer. Blur or crop out your own email address. Save them over `docs/store/screenshot-*.png`.
+1. **Run it once on a real Gmail account.** Load it unpacked, click the Unsubie icon, open Manage subscriptions from it, choose a few senders and confirm. Use an account where losing every subscription is fine. On 29 December 2026 the page code left two chosen senders on a real account, but the installed popup has only run on a copy of the page, and reviewers will run it on real Gmail.
+2. **Check the screenshots still match the popup.** `docs/store/screenshot-*.png` show the real popup at 1280×800. Retake them if the popup changes.
 3. **Check that https://unsubie.tahmid.space/privacy loads.** Every store asks for this policy. It names every browser the extension ships to, which Edge requires.
 4. **Have a support contact ready.** Edge and Firefox ask for one. The GitHub issues page works; a support email address is better.
 
 ## What every store asks about data
 
-The extension reads the Manage subscriptions page, including sender names and email addresses, inside your browser, and never stores or sends them. Chrome and Edge count reading data on your own device as handling user data, so declare it: tick **Website content** and **Personally identifiable information**, and say it is never stored or transmitted. Don't tick "does not collect user data". Exact wording: [`store-listing.md` → Privacy practices](store-listing.md#privacy-practices-tab). Source: https://developer.chrome.com/docs/webstore/program-policies/user-data-faq
+The extension reads the Manage subscriptions page, including sender names and email addresses, inside your browser, and never sends them. It saves the senders you left in the popup's local storage, so you can get one back. Chrome and Edge count reading data on your own device as handling user data, so declare it: tick **Website content** and **Personally identifiable information**, and say it is stored only on the device and never transmitted. Don't tick "does not collect user data". Exact wording: [`store-listing.md` → Privacy practices](store-listing.md#privacy-practices-tab). Source: https://developer.chrome.com/docs/webstore/program-policies/user-data-faq
 
 ## Chrome Web Store
 
@@ -72,7 +72,7 @@ Item (https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publis
    - Small promo tile: `promo-small-440x280.png`.
    - Screenshots: the 1280×800 set, up to 6.
    - Search terms: at most 7, each under 30 characters, for example: unsubscribe, gmail, newsletters, email cleanup, inbox, subscriptions, bulk unsubscribe.
-5. **Notes for certification**: "To test: sign in to any personal Gmail account that has newsletter subscriptions, open Gmail, click the toolbar icon, press Open Manage subscriptions, tick the senders to leave, review them and confirm. The extension has no account of its own, so no test login is needed. Only the ticked senders are unsubscribed, and this can't be undone; use a throwaway Gmail account." Policy 1.3 requires the extension to be testable.
+5. **Notes for certification**: "To test: sign in to any personal Gmail account that has newsletter subscriptions, open Gmail, click the toolbar icon, press Open Manage subscriptions, tick the senders to leave, review them and confirm. The extension has no account of its own, so no test login is needed. Only the ticked senders are unsubscribed, after a 10-second countdown with an Undo button. Requests that have gone out can't be recalled, so use a throwaway Gmail account." Policy 1.3 requires the extension to be testable.
 
 ## Opera add-ons
 

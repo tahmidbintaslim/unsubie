@@ -23,42 +23,70 @@ if (stage) {
   let timer = 0;
   let touched = false;
 
-  const paint = (done: number, running: boolean) => {
-    // Like the real extension, it works from the bottom row up.
-    rows.forEach((li, i) => {
-      const n = rows.length - 1 - i;
+  const paint = (done: number, running: boolean, note: string, stopLabel = "Reset") => {
+    rows.forEach((li, n) => {
       li.classList.toggle("is-gone", n < done);
       li.classList.toggle("is-now", running && n === done);
       li.querySelector(".pill")!.textContent = n < done ? "Unsubscribed" : running && n === done ? "Unsubscribing" : "Unsubscribe";
     });
-    out.textContent = !running && done === 0 ? "Ready" : `${running ? "Running" : "Swept"}: ${done} unsubscribed, 0 skipped.`;
-    start.disabled = running;
+    out.textContent = note;
+    reset.textContent = stopLabel;
+    start.disabled = stopLabel !== "Reset";
   };
 
+  // Like the real extension: a countdown you can undo, then one sender at a time.
   const run = () => {
     clearInterval(timer);
+    let wait = 3; // shortcut: the real countdown is 10 seconds, too long to watch here
     let done = 0;
-    paint(done, true);
-    timer = window.setInterval(() => {
-      done += 1;
+    const tick = () => {
+      if (wait > 0) return paint(0, false, `Starting in ${wait--}`, "Undo");
       const finished = done >= rows.length;
-      paint(done, !finished);
+      paint(done, !finished, finished ? `Done: ${done} requests sent` : `Sent ${done} of ${rows.length}`, finished ? "Reset" : "Stop");
       if (finished) clearInterval(timer);
-    }, reducedMotion ? 250 : 800);
+      done += 1;
+    };
+    tick();
+    timer = window.setInterval(tick, 800);
   };
 
   start.addEventListener("click", () => ((touched = true), run()));
   reset.addEventListener("click", () => {
     touched = true;
     clearInterval(timer);
-    paint(0, false);
+    const undone = reset.textContent === "Undo";
+    paint(0, false, undone ? "Undone. Nothing was sent." : "Ready");
   });
   // Show it once by itself so the page explains the product before anyone clicks.
   if (!reducedMotion) setTimeout(() => touched || run(), 1400);
 }
 
+// Install: the pretend extensions page acts out the three steps once. The plain HTML shows the finished state.
+const install = document.querySelector<HTMLElement>(".install-grid");
+if (install && !reducedMotion) {
+  const ext = install.querySelector<HTMLElement>(".ext")!;
+  const steps = install.querySelectorAll(".install-steps li");
+  const show = (n: number) => {
+    ext.dataset.step = String(n);
+    steps.forEach((li, i) => li.classList.toggle("is-on", i === n - 1));
+  };
+  new IntersectionObserver(([entry], watcher) => {
+    if (!entry.isIntersecting) return;
+    watcher.disconnect();
+    [1, 2, 3].forEach((n) => setTimeout(show, (n - 1) * 1800, n));
+    setTimeout(() => steps.forEach((li) => li.classList.remove("is-on")), 6000);
+  }, { threshold: 0.6 }).observe(ext);
+}
+for (const button of document.querySelectorAll<HTMLButtonElement>(".copy")) {
+  if (!navigator.clipboard) break;
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    await navigator.clipboard.writeText(button.dataset.copy!).then(() => (button.textContent = "Copied"), () => (button.textContent = "Copy it by hand"));
+  });
+}
+
 async function reveal() {
-  const targets = document.querySelectorAll<HTMLElement>(".steps li, .plan, .finale");
+  const targets = document.querySelectorAll<HTMLElement>(".steps li, .compare table, .plan, .finale");
   if (!targets.length && !document.querySelector(".screen")) return;
   const [{ gsap }, { ScrollTrigger }] = await Promise.all([import("gsap"), import("gsap/ScrollTrigger")]);
   gsap.registerPlugin(ScrollTrigger);

@@ -31,15 +31,13 @@ describe("public preview", () => {
     // The dark layer behind the caption must span the scene on both layouts.
     expect(css).toMatch(/\.screen\.flip::before \{ left: 0; right: 0;/);
   });
-  it("keeps public installation paused and offers the demo instead", () => {
+  it("offers the install download, and the demo beside it", () => {
     const docs = doc(read("web/docs/index.html"));
-    for (const page of [home, docs, demo]) expect(page.querySelector('a[href*="/download/"]')).toBeNull();
-    expect(docs.body.textContent).toMatch(/Public installation is paused/);
-    expect(home.body.textContent).toMatch(/Public downloads are paused/);
+    for (const page of [home, docs]) expect(page.querySelector('#install ~ * a[href="/download/unsubie.zip"], #install a[href="/download/unsubie.zip"]')).toBeTruthy();
+    expect(read("web/scripts/copy-static.mjs")).toMatch(/download\/unsubie\.zip/);
     const buttons = [".hero-copy .button", ".site-head .button", ".plan:not(.pro) .button"];
-    for (const button of buttons) expect(home.querySelector(button).getAttribute("href"), button).toBe("/try/");
-    // #install is now the release status section, never an install call to action.
-    for (const link of home.querySelectorAll('[href*="#install"]')) expect(link.textContent.trim()).toBe("Release status");
+    for (const button of buttons) expect(home.querySelector(button).getAttribute("href"), button).toMatch(/^\/?#install$/);
+    expect(home.querySelector('.hero-copy a[href="/try/"]')).toBeTruthy();
   });
   it("uses a clearly identified simulation, unchecked choices, and no iframes", () => {
     expect(demo.body.textContent).toMatch(/won’t open Gmail/);
@@ -49,7 +47,8 @@ describe("public preview", () => {
   it("describes sender and account data and matches manifest permissions", () => {
     expect(privacy).toMatch(/Gmail account label/);
     expect(privacy).toMatch(/sender names, addresses/);
-    expect(privacy).toMatch(/doesn’t persist or sync/);
+    expect(privacy).toMatch(/senders you left, with the date, in this browser’s local storage/);
+    expect(privacy).toMatch(/doesn’t sync/);
     expect(privacy).toMatch(/collects no/i);
     // v1 calls no Google API, so the Limited Use clause does not apply.
     expect(privacy).not.toMatch(/limited use/i);
@@ -67,7 +66,7 @@ describe("public preview", () => {
   it("links to the privacy policy, help, the demo and the in-page sections", () => {
     const hrefs = [...home.querySelectorAll("a")].map((a) => a.getAttribute("href"));
     for (const href of ["/privacy", "/docs/", "/try/", "/demo/", "/#how", "/#plans"]) expect(hrefs).toContain(href);
-    for (const id of ["how", "safe", "plans"]) expect(home.getElementById(id), id).toBeTruthy();
+    for (const id of ["how", "install", "safe", "undo", "compare", "plans"]) expect(home.getElementById(id), id).toBeTruthy();
   });
   it("draws every icon from the one sprite", () => {
     const ids = new Set([...home.querySelectorAll("symbol")].map((el) => el.id));
@@ -77,8 +76,8 @@ describe("public preview", () => {
   });
   it("is honest about the limits and invents no proof", () => {
     const text = home.body.textContent;
-    expect(text).toMatch(/no undo/i);
-    expect(text).toMatch(/not yet on a live account/i);
+    expect(text).toMatch(/can't be recalled/i);
+    expect(text).toMatch(/on one real account/i);
     expect(text).not.toMatch(/\b(reviews|rated|trusted by|loved by|users worldwide)\b/i);
   });
   it("has a share image and structured data that claims no ratings", () => {

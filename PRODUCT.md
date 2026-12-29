@@ -28,8 +28,8 @@ It never gets access to the inbox. Other bulk-unsubscribe tools ask to read your
 
 ## Capabilities and Constraints
 
-- Free version (in testing, no public download): unsubscribe from selected senders on Gmail's Manage subscriptions page, up to 50 per preview; senders without one-click are marked for manual action; stops on Stop, or when the page, account or confirmation can't be verified.
-- There is no undo. Nothing is selected by default, and only selected senders are processed.
+- Free version (ZIP download on the site, no store listing yet): unsubscribe from selected senders on Gmail's Manage subscriptions page, up to 50 per preview; senders without one-click are marked for manual action; stops on Stop, or when the page, account or confirmation can't be verified.
+- 10 seconds to undo before anything is sent, with Keep per sender. A sent request can't be recalled; "Get a sender back" lists who you left (popup `localStorage` only) and finds their emails in Gmail. Nothing is selected by default, and only selected senders are processed.
 - English Gmail interface only. The page code worked on one real account on 29 Dec 2026 (two senders); the installed popup has not been run there.
 - Pro (in development, not released): AI recommendations for senders never opened, sender categories, rules in plain English, newsletter digest. It will use Google sign-in and the Gmail API inside the browser, opt-in. The site must label every Pro mention "In development".
 - Later: a local MCP server, a Claude Skill and a Claude Code plugin.
@@ -45,7 +45,7 @@ It never gets access to the inbox. Other bulk-unsubscribe tools ask to read your
 ## Evidence on Hand
 
 - Demo: `web/try/` (a simulation, not the extension's code).
-- Screenshots of the old all-sender version, to be recaptured: `docs/store/screenshot-1-ready.png`, `screenshot-2-running.png`, `screenshot-3-swept.png`; demo recording `docs/images/demo-run.gif`.
+- Screenshots of the real popup with invented senders: `docs/store/screenshot-1-pick.png`, `screenshot-2-undo.png`, `screenshot-3-way-back.png`; old demo recording `docs/images/demo-run.gif`.
 - Open source repository (MIT), automated tests.
 - There are no users, reviews, testimonials, install counts or press yet. Do not invent any.
 
@@ -54,7 +54,7 @@ It never gets access to the inbox. Other bulk-unsubscribe tools ask to read your
 1. Say what it does in one sentence a non-technical person understands.
 2. Show it working before asking for an install.
 3. Earn trust with specifics (what it reads, what it never does), not adjectives.
-4. Be honest about limits: no undo, English only, Pro not ready.
+4. Be honest about limits: a sent request can't be recalled, English only, Pro not ready.
 5. One clear next step on every page.
 
 ## Accessibility & Inclusion

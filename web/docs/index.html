@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Unsubie help | Using the demo and extension</title>
-  <meta name="description" content="Unsubie release status, and how sender selection, confirmation, stopping and results work.">
+  <meta name="description" content="How to install Unsubie, and how sender selection, confirmation, stopping and results work.">
   <link rel="icon" href="/brand/mark.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/src/style.css">
   <script type="module" src="/src/main.ts"></script>
@@ -17,35 +17,44 @@
       <details class="toc">
         <summary>On this page</summary>
         <nav aria-label="On this page"><ul>
-          <li><a href="#install">Release status</a></li>
+          <li><a href="#install">Install</a></li>
           <li><a href="#getting-started">Getting started</a></li>
           <li><a href="#results">Understanding results</a></li>
-          <li><a href="#stopping">Stopping a batch</a></li>
+          <li><a href="#stopping">Undo and Stop</a></li>
+          <li><a href="#get-back">Get a sender back</a></li>
           <li><a href="#troubleshooting">Troubleshooting</a></li>
           <li><a href="#roadmap">Roadmap</a></li>
           <li><a href="#feedback">Feedback</a></li>
         </ul></nav>
       </details>
       <article class="prose">
-        <h2 id="install">Release status</h2>
-        <p>Public installation is paused until selected-sender controls and safe stopping are verified on a live Gmail account. Do not run the current prototype against a real Gmail account you care about: unsubscribing can’t be undone.</p>
+        <h2 id="install">Install</h2>
+        <p>The Chrome Web Store listing is on its way. Until then, load it yourself. It works in Chrome, Edge, Brave and Opera on a computer.</p>
+        <ol><li><a href="/download/unsubie.zip" download>Download unsubie.zip</a> and unzip it.</li><li>Open <code>chrome://extensions</code> and turn on <strong>Developer mode</strong>.</li><li>Click <strong>Load unpacked</strong> and choose the unzipped folder. Keep the folder where it is.</li></ol>
+        <p>A version you load yourself doesn’t update on its own. To update, download it again, replace the folder and press the reload arrow on the extensions page.</p>
+        <p>On 29 December 2026 we ran it on one real Gmail account: two senders picked, and only those two unsubscribed. Undo, Stop and Get a sender back have been tested on a copy of Gmail’s page, so start with one or two senders.</p>
         <h2 id="getting-started">Getting started</h2>
-        <p><a href="/try/">Try Unsubie on sample senders</a> on any device. The demo doesn’t connect to an inbox. The extension itself is still in testing for desktop Chrome, on Gmail’s English-language Manage subscriptions page.</p>
-        <ol><li>Click Unsubie in Gmail. It opens Manage subscriptions and lists your senders.</li><li>Check only the senders you want to leave and review the addresses.</li><li>Confirm the exact number of requests. Unsubie can’t undo requests you’ve sent.</li></ol>
+        <p><a href="/try/">Try Unsubie on sample senders</a> on any device. The demo doesn’t connect to an inbox. The extension needs desktop Gmail set to English.</p>
+        <ol><li>Click Unsubie in Gmail. It opens Manage subscriptions and lists your senders.</li><li>Check only the senders you want to leave and review the addresses.</li><li>Confirm the exact number of requests. A 10-second countdown starts, and nothing is sent until it ends.</li></ol>
         <h2 id="results">Understanding results</h2>
         <dl>
           <dt><strong>Request sent</strong></dt><dd>The confirmation was clicked. It doesn’t mean the sender has removed you. Gmail says it may take a few days.</dd>
           <dt><strong>Needs manual action</strong></dt><dd>Gmail offered a sender website instead. Unsubie doesn’t open external unsubscribe sites.</dd>
+          <dt><strong>Kept</strong></dt><dd>You pressed Keep before the request went out. That sender was left alone.</dd>
           <dt><strong>Not processed</strong></dt><dd>No request was sent for that sender in this run.</dd>
         </dl>
-        <h2 id="stopping">Stopping a batch</h2>
-        <p>Press Stop to prevent additional requests. Requests already sent aren’t reversed. If a Gmail confirmation is still open, close it yourself before loading senders again. If you close and reopen the popup on the same Gmail tab, it can still show the run or its result.</p>
+        <h2 id="stopping">Undo and Stop</h2>
+        <p>During the countdown, press Keep next to one sender, or Undo to cancel them all. Nothing has been sent yet. After it, press Stop to prevent additional requests. Requests already sent aren’t reversed. If a Gmail confirmation is still open, close it yourself before loading senders again. If you close and reopen the popup on the same Gmail tab, it can still show the run or its result.</p>
+        <h2 id="get-back">Get a sender back</h2>
+        <p>A request that has gone out can’t be recalled, but you can still get the emails back:</p>
+        <ol><li>Open Unsubie and choose <strong>Get a sender back</strong>. It lists the senders you left.</li><li>Click <strong>Find emails</strong>. Gmail searches for that sender, Spam included.</li><li>Open one of their emails and click <strong>Report not spam</strong>.</li><li>If the sender has already removed you, sign up again on their website.</li></ol>
+        <p>The list is kept only in this browser. <strong>Clear list</strong> deletes it.</p>
         <h2 id="troubleshooting">Troubleshooting</h2>
         <p>If Gmail’s account, page, or confirmation can’t be verified, Unsubie stops rather than guessing. Close any Gmail dialogs, return to Manage subscriptions and open Unsubie again. A sender listed twice, or with two addresses, may not appear. You can leave up to 50 senders at a time.</p>
         <p><a href="https://support.google.com/mail/answer/15621070">Gmail’s Manage subscriptions help</a></p>
         <h2 id="roadmap">Roadmap</h2>
         <ul>
-          <li><strong>Now:</strong> demo and safety testing before public installation.</li>
+          <li><strong>Now:</strong> the Chrome Web Store listing.</li>
           <li><strong>Next</strong> <span class="badge">In development</span>: Pro with smart recommendations, sender categories, plain-English rules and a newsletter digest. AI runs on your device or with your own key.</li>
           <li><strong>Later:</strong> a local MCP server, a Claude Skill and a Claude Code plugin, so Claude can tidy your subscriptions when you ask it to.</li>
         </ul>

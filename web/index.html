@@ -18,11 +18,11 @@
       <div class="hero-copy">
         <h1 id="hero-title">Unsubscribe from every newsletter in one click</h1>
         <p class="lede">A free Chrome extension that clears your Gmail subscriptions for you, and never reads your email.</p>
-        <a class="button" href="/try/">Try the demo <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <div class="hero-actions"><a class="button" href="#install">Install free <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a><a class="link" href="/try/">Try the demo</a></div>
         <p class="note">Free · No sign-in · Open source</p>
       </div>
 
-      <div class="stage" id="sweep" aria-label="A pretend Gmail subscriptions list. Press Start sweep to watch Unsubie clear it.">
+      <div class="stage" id="sweep" aria-label="A pretend Gmail subscriptions list. Press Unsubscribe from 5 to watch Unsubie clear it.">
         <div class="win before" aria-hidden="true"><div class="win-bar"><i></i><i></i><i></i></div><ul class="rows"><li><b>Shop Daily</b><span class="pill">Unsubscribe</span></li><li><b>Travel Deals</b><span class="pill">Unsubscribe</span></li><li><b>App Updates</b><span class="pill">Unsubscribe</span></li><li><b>Club News</b><span class="pill">Unsubscribe</span></li><li><b>Blog Weekly</b><span class="pill">Unsubscribe</span></li><li><b>News Digest</b><span class="pill">Unsubscribe</span></li><li><b>Deal Alerts</b><span class="pill">Unsubscribe</span></li></ul></div>
         <svg class="arrow" viewBox="0 0 120 90" fill="none" aria-hidden="true"><path d="M6 20c30-22 70-18 84 6 10 18-8 30-20 20-10-9 2-26 24-20 14 4 18 22 14 44" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M98 62l10 10 8-13" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         <div class="win after">
@@ -38,7 +38,7 @@
         </div>
         <div class="popup">
           <span class="brand"><img src="/brand/mark.svg" width="22" height="22" alt="">Unsubie</span>
-          <button class="start" type="button">Start sweep</button>
+          <button class="start" type="button">Unsubscribe from 5</button>
           <button class="stop" type="button">Reset</button>
           <output aria-live="polite">Ready</output>
         </div>
@@ -49,13 +49,37 @@
       <div class="wrap">
         <header>
           <h2 id="how-title">Stop unsubscribing one by one</h2>
-          <p>Gmail makes you leave each sender separately: click Unsubscribe, wait for the box, confirm, repeat. Unsubie does that same clicking for you, down the whole list.</p>
+          <p>Gmail makes you leave each sender separately: click Unsubscribe, wait for the box, confirm, repeat. Pick your senders once and Unsubie does that same clicking for you.</p>
         </header>
         <ol class="steps">
-          <li><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg><h3>Open Manage subscriptions</h3><p>It's in Gmail's left menu, sometimes under More.</p></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-cursor"/></svg><h3>Press Start sweep</h3><p>Click the Unsubie icon in Chrome, then the button.</p></li>
-          <li><svg class="icon" aria-hidden="true"><use href="#i-tick"/></svg><h3>Watch the list clear</h3><p>About one sender a second. Stop whenever you like.</p></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-window"/></svg><h3>Open Unsubie in Gmail</h3><p>It takes you to your subscriptions and lists every sender.</p></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-cursor"/></svg><h3>Tick who to leave</h3><p>Search the list, or tick everyone and untick a few.</p></li>
+          <li><svg class="icon" aria-hidden="true"><use href="#i-tick"/></svg><h3>Confirm, or undo</h3><p>You get 10 seconds to change your mind. Then it clears the list.</p></li>
         </ol>
+      </div>
+    </section>
+
+    <section class="section install" id="install" aria-labelledby="install-title">
+      <div class="wrap install-grid">
+        <div>
+          <h2 id="install-title">Add it in a minute</h2>
+          <p class="browsers"><img src="/logos/chrome.svg" width="28" height="28" alt="Chrome"><img src="/logos/edge.svg" width="28" height="28" alt="Edge"><img src="/logos/brave.svg" width="28" height="28" alt="Brave"><img src="/logos/opera.svg" width="28" height="28" alt="Opera"><span>On a computer, not a phone</span></p>
+          <ol class="install-steps">
+            <li><h3>Download and unzip</h3><a class="button" href="/download/unsubie.zip" download>Download unsubie.zip <svg class="i" aria-hidden="true"><use href="#i-download"/></svg></a></li>
+            <li><h3>Turn on Developer mode</h3><p>Paste <code>chrome://extensions</code> in the address bar. The switch is at the top right.</p><button class="button quiet copy" type="button" data-copy="chrome://extensions" hidden>Copy the address</button></li>
+            <li><h3>Click Load unpacked</h3><p>Choose the unzipped folder and keep it where it is. Then open Gmail and click Unsubie.</p></li>
+          </ol>
+          <p class="note">The Chrome Web Store version is on its way. Until then, download again to update.</p>
+        </div>
+        <div class="ext" aria-hidden="true">
+          <div class="win-bar"><i></i><i></i><i></i><span class="addr">chrome://extensions</span></div>
+          <div class="ext-top"><b>Extensions</b><span class="dev">Developer mode <i class="switch"></i></span></div>
+          <div class="ext-tools"><span class="load">Load unpacked</span><span>Pack extension</span><span>Update</span></div>
+          <div class="ext-body">
+            <div class="ext-card"><img src="/brand/mark.svg" width="44" height="44" alt=""><div><b>Unsubie</b><small>Choose which Gmail newsletters to leave.</small></div><i class="switch"></i></div>
+            <div class="ext-file"><svg class="i"><use href="#i-download"/></svg> unsubie.zip</div>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -64,18 +88,17 @@
           <svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true"><use href="#hills"/></svg>
           <div class="screen-inner">
             <div class="caption">
-              <h3>One click clears the whole list</h3>
-              <p>Open Gmail's Manage subscriptions page and press Start sweep. It unsubscribes from each sender, about one a second.</p>
-              <p class="fine">It goes through every sender on the page, and there's no undo.</p>
+              <h3>Keep the ones you like</h3>
+              <p>Tick the senders you're done with. Unsubie leaves only those, up to 50 at a time, and never touches the rest.</p>
             </div>
             <div class="show">
-              <div class="win"><div class="win-head"><b>Manage subscriptions</b><span class="pill">2 of 5</span></div>
+              <div class="win"><div class="win-head"><b>Pick senders to leave</b><span class="pill">3 of 5</span></div>
               <ul class="rows">
-                <li class="is-gone"><span class="av" style="background:#C2360F">S</span><span><b>Shop Daily</b><small>14 emails a month</small></span><span class="pill">Unsubscribed</span></li>
-                <li class="is-gone"><span class="av" style="background:#6B3FD0">T</span><span><b>Travel Deals</b><small>9 emails a month</small></span><span class="pill">Unsubscribed</span></li>
-                <li class="is-now"><span class="av" style="background:#0B7A45">A</span><span><b>App Updates</b><small>6 emails a month</small></span><span class="pill">Unsubscribing</span></li>
-                <li><span class="av" style="background:#3B3FBF">C</span><span><b>Club News</b><small>4 emails a month</small></span><span class="pill">Waiting</span></li>
-                <li><span class="av" style="background:#8A5A0B">B</span><span><b>Blog Weekly</b><small>2 emails a month</small></span><span class="pill">Waiting</span></li>
+                <li><span class="av" style="background:#C2360F">S</span><span><b>Shop Daily</b><small>14 emails a month</small></span><span class="tick on"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></li>
+                <li><span class="av" style="background:#6B3FD0">T</span><span><b>Travel Deals</b><small>9 emails a month</small></span><span class="tick on"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></li>
+                <li><span class="av" style="background:#0B7A45">A</span><span><b>App Updates</b><small>6 emails a month</small></span><span class="tick on"><svg class="i" aria-hidden="true"><use href="#i-check"/></svg></span></li>
+                <li><span class="av" style="background:#3B3FBF">C</span><span><b>Club News</b><small>4 emails a month</small></span><span class="tick"></span></li>
+                <li><span class="av" style="background:#8A5A0B">B</span><span><b>Blog Weekly</b><small>2 emails a month</small></span><span class="tick"></span></li>
               </ul></div>
             </div>
           </div>
@@ -104,19 +127,21 @@
           </div>
         </article>
 
-        <article class="screen forest">
+        <article class="screen forest" id="undo">
           <svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true"><use href="#hills"/></svg>
           <div class="screen-inner">
             <div class="caption">
-              <h3>Stop it any time</h3>
-              <p>Watch the count go up and press Stop whenever you like. It also stops by itself if you leave the page.</p>
+              <h3>Wrong one? Take it back</h3>
+              <p>Nothing is sent for 10 seconds. Press Keep on one sender, or Undo for all of them.</p>
+              <p class="fine">Noticed later? Unsubie lists who you left and finds their emails, so you can tell Gmail to let them back in.</p>
             </div>
             <div class="show">
-              <div class="popup big">
+              <div class="popup big" role="img" aria-label="The Unsubie popup counting down, with Keep next to each sender and one Undo button">
                 <span class="brand"><img src="/brand/mark.svg" width="26" height="26" alt="" loading="lazy">Unsubie</span>
-                <button class="start" type="button" disabled>Start sweep</button>
-                <button class="stop" type="button" tabindex="-1">Stop</button>
-                <output>Running: 37 unsubscribed, 2 skipped.</output>
+                <p class="count">Starting in <b>7</b>…</p>
+                <div class="bar"><i></i></div>
+                <ul class="keep"><li>Shop Daily<span>Keep</span></li><li>Travel Deals<span>Keep</span></li><li class="kept">App Updates<span>Kept</span></li></ul>
+                <span class="undo">Undo</span>
               </div>
             </div>
           </div>
@@ -126,15 +151,15 @@
           <svg class="hills" viewBox="0 0 1440 320" preserveAspectRatio="none" aria-hidden="true"><use href="#hills"/></svg>
           <div class="screen-inner">
             <div class="caption">
-              <h3>Stubborn senders get their own tab</h3>
-              <p>Some senders only let you leave on their website. Unsubie skips them, or opens their page for you if you tick the box.</p>
-              <p class="fine">At most 5 tabs per run.</p>
+              <h3>No surprise websites</h3>
+              <p>Some senders only let you leave on their own site. Unsubie won't open it. It marks them, so you know what's left to do.</p>
             </div>
             <div class="show">
               <div class="card">
                 <h4>Unsubscribe from Travel Deals?</h4>
                 <p style="margin:0;font-size:1rem;color:var(--text)">To stop these emails, go to the sender's website.</p>
-                <div class="dialog-btns"><span>Cancel</span><span class="go">Go to website</span></div>
+                <div class="dialog-btns"><span class="go">Cancel</span><span>Go to website</span></div>
+                <p class="verdict">Travel Deals <span class="pill">Needs manual action</span></p>
               </div>
             </div>
           </div>
@@ -160,6 +185,29 @@
         </article>
     </section>
 
+    <section class="section" id="compare" aria-labelledby="compare-title">
+      <div class="wrap compare">
+        <header class="center"><h2 id="compare-title">How it compares</h2></header>
+        <fieldset class="versus"><legend>Compare Unsubie with</legend>
+          <label><input type="radio" name="versus" value="gmail" checked><img src="/logos/gmail.svg" width="24" height="24" alt=""> Gmail alone</label>
+          <label><input type="radio" name="versus" value="lma"><img src="/logos/leave-me-alone.png" width="24" height="24" alt=""> Leave Me Alone</label>
+          <label><input type="radio" name="versus" value="clean"><img src="/logos/clean-email.png" width="24" height="24" alt=""> Clean Email</label>
+          <label><input type="radio" name="versus" value="unroll"><img src="/logos/unroll-me.png" width="24" height="24" alt=""> Unroll.Me</label>
+        </fieldset>
+        <table>
+          <thead><tr><td></td><th scope="col" class="unsubie"><img src="/brand/mark.svg" width="32" height="32" alt="" loading="lazy">Unsubie</th><th scope="col" class="gmail"><img src="/logos/gmail.svg" width="32" height="32" alt="" loading="lazy">Gmail alone</th><th scope="col" class="lma"><img src="/logos/leave-me-alone.png" width="32" height="32" alt="" loading="lazy">Leave Me Alone</th><th scope="col" class="clean"><img src="/logos/clean-email.png" width="32" height="32" alt="" loading="lazy">Clean Email</th><th scope="col" class="unroll"><img src="/logos/unroll-me.png" width="32" height="32" alt="" loading="lazy">Unroll.Me</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Price</th><td class="unsubie">Free</td><td class="gmail">Free</td><td class="lma">10 free, then $19 for 7 days</td><td class="clean">Free trial, then paid</td><td class="unroll">Free</td></tr>
+            <tr><th scope="row">Leave many at once</th><td class="unsubie">Up to 50</td><td class="gmail">One at a time</td><td class="lma">One click each</td><td class="clean">In bulk</td><td class="unroll">Not stated</td></tr>
+            <tr><th scope="row">Access to your mail</th><td class="unsubie">Not needed</td><td class="gmail">Already Gmail</td><td class="lma">You connect your account</td><td class="clean">You connect your account</td><td class="unroll">You connect it, and it sells market insights</td></tr>
+            <tr><th scope="row">After a mistake</th><td class="unsubie">10 seconds to undo, then a list to find them</td><td class="gmail">Report not spam, or sign up again</td><td class="lma">Sign up again yourself</td><td class="clean">Resubscribe or unpause</td><td class="unroll">Not stated</td></tr>
+            <tr><th scope="row">Works with</th><td class="unsubie">Gmail on a computer, in English</td><td class="gmail">Gmail, phone too</td><td class="lma">Gmail, Outlook, Yahoo, iCloud</td><td class="clean">Gmail, Outlook, Yahoo, iCloud</td><td class="unroll">Major providers</td></tr>
+          </tbody>
+        </table>
+        <p class="note center">From each company's own website, 29 December 2026. Need Outlook or your phone? Clean Email or Leave Me Alone will suit you better.</p>
+      </div>
+    </section>
+
     <section class="section" id="plans" aria-labelledby="plans-title">
       <div class="wrap">
         <header class="center">
@@ -171,9 +219,10 @@
             <h3>Unsubie</h3>
             <p class="price">$0</p>
             <p>For clearing out your subscriptions.</p>
-            <a class="button quiet" href="/try/">Try the demo <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
+            <a class="button" href="#install">Install free <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
             <ul>
-              <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Unsubscribe from every sender in one run</li>
+              <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Leave up to 50 senders at a time</li>
+              <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> 10 seconds to undo</li>
               <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> No sign-in, no account</li>
               <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Never reads your email</li>
               <li><svg class="i" aria-hidden="true"><use href="#i-check"/></svg> Open source</li>
@@ -200,24 +249,24 @@
       <section class="finale" aria-labelledby="finale-title">
         <div>
           <h2 id="finale-title">Try it on a pretend inbox</h2>
-          <p>Run the real extension on a made-up Gmail page. Nothing touches your account.</p>
+          <p>Pick, confirm and watch the results on made-up senders. Nothing touches your account.</p>
           <a class="button" href="/try/">Open the live demo <svg class="i" aria-hidden="true"><use href="#i-arrow"/></svg></a>
         </div>
-        <img src="/docs/store/screenshot-2-running.png" width="1280" height="800" loading="lazy" alt="The Unsubie popup next to a pretend subscriptions list, with Gmail's unsubscribe box open">
+        <img class="shot" src="/popup.png" width="180" height="252" loading="lazy" alt="The Unsubie popup listing pretend senders with a checkbox next to each one">
       </section>
     </div>
 
     <section class="section" aria-labelledby="faq-title">
       <div class="wrap">
+        <h2 id="faq-title">Questions</h2>
         <div class="faq">
-          <div><h3>Does it read my email?</h3><p>No. It only sees the Manage subscriptions page while it runs: the sender names and the buttons. It can't open messages.</p></div>
-          <div><h3>Can I choose which senders to keep?</h3><p>Not yet. A run unsubscribes from every sender on the page, and it can't be undone. Only press Start when you want to leave them all.</p></div>
-          <div><h3>Do I need an account or to pay?</h3><p>No account, no sign-in and no payment. Install it and press Start.</p></div>
-          <div><h3>Does it work in my language?</h3><p>Only when Gmail is set to English for now. In other languages it finds nothing to click.</p></div>
-          <div><h3>Has it been tested on real Gmail?</h3><p>It's tested on a copy of Gmail's page that we wrote by hand, not yet on a live account. Gmail can change its page at any time.</p></div>
-          <div><h3>Where is the Chrome Web Store link?</h3><p>Public downloads are paused while we verify sender selection and safe stopping. You can <a href="/try/">try the demo</a> on a pretend inbox.</p></div>
+          <details open><summary>Can I get a sender back?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>For 10 seconds, yes: nothing has been sent yet. After that the request can't be recalled. Open Unsubie, choose "Get a sender back" and click Find emails. In Gmail, "Report not spam" moves their emails back to your inbox. If the sender has already removed you, sign up again on their site.</p></details>
+          <details><summary>Does it read my email?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>No. It only sees the Manage subscriptions page: the sender names, their addresses and the buttons. It can't open messages.</p></details>
+          <details><summary>Has it been tested on real Gmail?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Yes, on one real account on 29 December 2026: we picked two senders and only those two were unsubscribed. Undo and the way back are tested on a copy of Gmail's page. Gmail can change its page at any time; if it does, Unsubie stops instead of guessing.</p></details>
+          <details><summary>Why is it not in the Chrome Web Store?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>The listing is being prepared. Until then you load it yourself, and the source is <a href="https://github.com/tahmidbintaslim/unsubie">open on GitHub</a>.</p></details>
+          <details><summary>Do I need an account or to pay?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>No account, no sign-in and no payment.</p></details>
+          <details><summary>Does it work in my language?<svg class="i" aria-hidden="true"><use href="#i-plus"/></svg></summary><p>Only when Gmail is set to English for now. In other languages it finds nothing to click.</p></details>
         </div>
-        <h2 id="faq-title" class="visually-hidden">Questions</h2>
       </div>
     </section>
   </main>

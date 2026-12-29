@@ -88,7 +88,12 @@ if (serveOnly) {
     await phone.waitForTimeout(550);
     assert.equal(await phone.getByText("Simulation stopped. Nothing was sent to Gmail.").isVisible(), true);
     assert.equal(await phone.getByText(/Not processed/).count(), 2);
-    assert.equal((await phone.request.get(base + "/download/unsubie.zip")).status(), 404);
+    const zip = await (await phone.request.get(base + "/download/unsubie.zip")).body();
+    assert.ok(zip.length > 10_000 && zip.subarray(0, 2).toString() === "PK", "install ZIP");
+    // One rival at a time beside Unsubie on phones, the one that is picked.
+    await phone.goto(base + "/");
+    await phone.getByRole("radio", { name: "Clean Email" }).check();
+    assert.deepEqual(await phone.locator(".compare thead th:visible").allTextContents(), ["Unsubie", "Clean Email"]);
     if (process.env.SCREENSHOT_DIR) {
       await phone.screenshot({ path: resolve(process.env.SCREENSHOT_DIR, "unsubie-demo-320.png"), fullPage: true });
       await phone.goto(base + "/");
@@ -96,7 +101,7 @@ if (serveOnly) {
       await phone.goto(base + "/docs/");
       await phone.screenshot({ path: resolve(process.env.SCREENSHOT_DIR, "unsubie-help-320.png"), fullPage: true });
     }
-    console.log("Chromium passed: 5 routes × 5 widths × 2 motion settings; home page links and images; mobile demo confirm, manual action, Stop, Reset; ZIP stays unavailable.");
+    console.log("Chromium passed: 5 routes × 5 widths × 2 motion settings; home page links and images; mobile demo confirm, manual action, Stop, Reset; comparison picker; install ZIP.");
   } finally {
     await browser?.close();
     server.close();

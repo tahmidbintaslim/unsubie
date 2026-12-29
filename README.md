@@ -13,15 +13,15 @@
 [![Last commit](https://img.shields.io/github/last-commit/tahmidbintaslim/unsubie/main)](https://github.com/tahmidbintaslim/unsubie/commits/main)
 [![GitHub stars](https://img.shields.io/github/stars/tahmidbintaslim/unsubie?style=flat)](https://github.com/tahmidbintaslim/unsubie/stargazers)
 
-Unsubie is an open-source browser extension in testing for English-language desktop Gmail. Select the senders you want to leave, review their addresses, then confirm the batch.
+Unsubie is a free, open-source browser extension for English-language desktop Gmail. Tick the senders you want to leave and confirm. You get 10 seconds to undo, and a list of who you left in case you want one back.
 
 [Try the safe demo](https://unsubie.tahmid.space/try/) · [Help](https://unsubie.tahmid.space/docs/) · [Privacy](https://unsubie.tahmid.space/privacy)
 
-**Release status:** No public Store package. The demo is a simulation. The extension still needs verification on a disposable Gmail account before release.
+**Install:** [download the ZIP](https://unsubie.tahmid.space/download/unsubie.zip) and [load it in Chrome, Edge, Brave or Opera](https://unsubie.tahmid.space/#install). It is not in the Chrome Web Store yet. On 29 December 2026 the page code unsubscribed two chosen senders, and only those, on one real Gmail account. Undo, Stop and Get a sender back are tested on a copy of Gmail’s page.
 
 - Nothing is selected by default.
 - The extension verifies the Gmail account, the exact address and the matching confirmation. If it cannot, it stops.
-- “Request sent” means Gmail’s confirmation was clicked, not that the sender has removed you. A sent request cannot be undone.
+- “Request sent” means Gmail’s confirmation was clicked, not that the sender has removed you. A sent request cannot be recalled; “Get a sender back” finds that sender’s emails so you can tell Gmail to let them in again.
 - Unsubie doesn’t automatically open a sender’s website, delete messages, request OAuth, or send sender or account data to the developer.
 
 ## Develop and test
@@ -35,7 +35,7 @@ npm run build --prefix web
 npm run preview --prefix web
 ```
 
-The root manifest is the v1 extension. Package it locally with `npm run package` for developer QA only. Use a disposable browser profile and Gmail account for any live verification; never use a real inbox for automated QA. Firefox packaging is retained for compatibility, but browser support is not verified. The experimental OAuth prototype under `ext/` is separate, not promoted, and not distributed by the site.
+The root manifest is the v1 extension. The site build runs `npm run package` and serves the result at `/download/unsubie.zip`. Use a disposable browser profile and Gmail account for any live verification; never use a real inbox for automated QA. Firefox packaging is retained for compatibility, but browser support is not verified. The experimental OAuth prototype under `ext/` is separate, not promoted, and not distributed by the site.
 
 The website's optional env vars are listed in [`web/.env.example`](web/.env.example): `VITE_SENTRY_DSN` (Sentry errors and 10% of traces) and `VITE_CLARITY_PROJECT_ID` (Microsoft Clarity). Unset, neither SDK loads. The extension uses neither.
 

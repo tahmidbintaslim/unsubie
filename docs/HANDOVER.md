@@ -43,7 +43,7 @@ npm run package                               # store zips in dist/
 
 ## Pull requests
 
-The launch work is in `main` (#26, which carried #32 and #31, plus #23, #25, #27, #28, #29, #38, #42). #35 (required sender selection) and #46 (public downloads paused) were brought in together. #35's homepage redesign was dropped: the homepage, envelope mark, Sentry and Clarity are main's, with the download buttons pointing at the demo. Some homepage copy still describes the old all-sender version.
+The launch work is in `main` (#26, which carried #32 and #31, plus #23, #25, #27, #28, #29, #38, #42). #35 (required sender selection) and #46 (public downloads paused) were brought in together. #51 added picking from anywhere in Gmail, the 10-second undo, "Get a sender back", and reopened the download as a ZIP. #35's homepage redesign was dropped: the homepage, envelope mark, Sentry and Clarity are main's, with the download buttons pointing at the demo.
 
 **CI:** tests on Node 22 and 24, CodeQL and the security scan all pass on `main`.
 
@@ -55,7 +55,7 @@ The launch work is in `main` (#26, which carried #32 and #31, plus #23, #25, #27
   - the privacy policy's only contact (GitHub issues) can't be reached.
 
   Either make the repo public, or change that copy and add a contact email.
-- [ ] **Real Gmail test.** Follow `docs/release-checklist.md` with a throwaway account, then replace the store screenshots with real ones.
+- [ ] **Real Gmail test.** Follow `docs/release-checklist.md` with a throwaway account. Done on 29 December 2026: the page code left two chosen senders on a real account. Still to do there: the installed popup, Stop, Undo and "Get a sender back".
 - [ ] **Store submissions.** Chrome Web Store first, then Edge, Opera and Firefox. Follow `docs/submission.md`. Each needs a developer account; Chrome's has a one-time US$5 fee.
 - [ ] **Product Hunt.**
   - Draft launch `1356023` is private, unscheduled, and still named UnsubSweep. Rename it and update the links to unsubie.tahmid.space.
