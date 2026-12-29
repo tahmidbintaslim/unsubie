@@ -194,16 +194,18 @@
     return has(sender.label) && !rivals.some((other) => has(other.label));
   };
 
-  const runSelection = ({ doc, location, ref, entries, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), onProgress = () => {} }) => {
+  const runSelection = ({ doc, location, ref, entries, undoSeconds = 0, sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms)), onProgress = () => {} }) => {
     let phase = "running";
     let message = "Sending requests for the senders you picked.";
+    let undo = undoSeconds; // Seconds left before the first request goes out.
     const results = entries.map(({ id, label }) => ({ id, label, outcome: "Not processed" }));
-    const snapshot = () => ({ phase, message, results: results.map((entry) => ({ ...entry })) });
+    const snapshot = () => ({ phase, message, undo, results: results.map((entry) => ({ ...entry })) });
     const publish = () => onProgress(snapshot());
     const halt = (text) => {
       if (phase !== "running") return;
       phase = "stopped";
       message = text;
+      undo = 0;
       publish();
     };
     const active = () => {
@@ -222,7 +224,14 @@
       doc.addEventListener("click", blockRowLink, { capture: true });
       publish();
       try {
+        while (undo > 0) {
+          await sleep(1000);
+          if (!active()) return snapshot();
+          undo -= 1;
+          publish();
+        }
         for (const [index, result] of results.entries()) {
+          if (result.outcome === "Kept") continue;
           if (index) await sleep(600);
           if (!active()) break;
           if (dialogs(doc).length) { halt("Stopped: a Gmail dialog was already open. No more requests were sent."); break; }
@@ -232,6 +241,7 @@
           sender.button.scrollIntoView?.({ block: "center" });
           await sleep(250);
           if (!active()) break;
+          if (result.outcome === "Kept") continue;
           press(sender.button);
           if (!(await waitFor(() => dialogs(doc).length > 0))) {
             halt("Stopped: Gmail did not ask for confirmation. Check that sender in Gmail before you try again.");
@@ -245,9 +255,11 @@
             break;
           }
           // This counts what was clicked. The sender decides when the emails stop.
-          if (dialog.confirm || dialog.close) press(dialog.confirm || dialog.close);
+          const kept = result.outcome === "Kept";
+          const button = (!kept && dialog.confirm) || dialog.close;
+          if (button) press(button);
           else dismiss(dialog.box);
-          result.outcome = dialog.confirm ? "Request sent" : "Needs manual action";
+          if (!kept) result.outcome = dialog.confirm ? "Request sent" : "Needs manual action";
           publish();
           if (!(await waitFor(() => dialogs(doc).length === 0))) {
             halt("Stopped: the Gmail dialog did not close. Check Gmail before you try again.");
@@ -266,7 +278,15 @@
       }
       return snapshot();
     })();
-    return { done, stop: () => halt("Stopped. Requests already sent can’t be taken back."), getState: snapshot };
+    const stop = () => halt(undo > 0 ? "Undone. Nothing was sent." : "Stopped. No more requests will be sent.");
+    // Takes one waiting sender out of the run. Too late once its request is sent.
+    const keep = (id) => {
+      const result = results.find((entry) => entry.id === id);
+      if (phase !== "running" || result?.outcome !== "Not processed") return;
+      result.outcome = "Kept";
+      publish();
+    };
+    return { done, stop, keep, getState: snapshot };
   };
   globalThis.GmailUnsubscriber = Object.freeze({ MAX_SENDERS, isGmailView, preview, matches, runSelection });
 })();

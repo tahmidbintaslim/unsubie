@@ -42,6 +42,8 @@
     [hidden] { display: none !important; }
     header { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
     header img { width: 24px; height: 24px; }
+    .link { min-height: 32px; margin-left: auto; padding: 4px 8px; font-size: 13px; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .row button { min-height: 36px; padding: 6px 12px; flex: none; font-size: 13px; }
     h1 { margin: 0; font-size: 16px; font-weight: 700; }
     h2 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
     h2:focus { outline: none; }
@@ -84,7 +86,7 @@
   </style>
 </head>
 <body>
-  <header><img src="icons/icon48.png" alt=""><h1>Unsubie</h1></header>
+  <header><img src="icons/icon48.png" alt=""><h1>Unsubie</h1><button id="historyBtn" class="link" type="button" hidden>Get a sender back</button></header>
 
   <section class="step" id="start" aria-labelledby="startTitle">
     <h2 id="startTitle">See who emails you</h2>
@@ -105,7 +107,7 @@
 
   <section class="step" id="review" aria-labelledby="reviewTitle" hidden>
     <h2 id="reviewTitle" tabindex="-1"></h2>
-    <p class="muted">Gmail will ask only these senders to stop. A request can’t be taken back once it is sent.</p>
+    <p class="muted">Gmail will ask only these senders to stop. You get 10 seconds to undo before the first request goes out.</p>
     <ul id="reviewNames" class="list"></ul>
     <div class="actions">
       <button id="backBtn" type="button">Back</button>
@@ -121,6 +123,17 @@
     <div class="actions">
       <button id="stopBtn" class="primary" type="button">Stop</button>
       <button id="againBtn" class="primary" type="button" hidden>Pick more senders</button>
+    </div>
+  </section>
+
+  <section class="step" id="history" aria-labelledby="historyTitle" hidden>
+    <h2 id="historyTitle" tabindex="-1">Get a sender back</h2>
+    <p class="muted">Gmail puts new emails from these senders in Spam. Find one, open it and click <b>Report not spam</b>. If the sender has already removed you, sign up again on their website.</p>
+    <ul id="left" class="list" aria-label="Senders you left"></ul>
+    <p class="muted">This list is kept only in this browser.</p>
+    <div class="actions">
+      <button id="clearBtn" type="button">Clear list</button>
+      <button id="closeBtn" class="primary" type="button">Done</button>
     </div>
   </section>
 

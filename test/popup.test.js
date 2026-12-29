@@ -121,4 +121,72 @@ describe("extension popup selection", () => {
     doc.querySelector("#senders input").click();
     expect(doc.querySelector("#reviewBtn").disabled).toBe(false);
   });
+
+  const running = (revision, outcomes, extra = {}) => ({ phase: "running", sessionId: "fixture", revision, message: "", ...extra,
+    results: outcomes.map((outcome, i) => ({ id: [A, B][i], label: ["One", "Two"][i], outcome })) });
+  const confirmBoth = async (doc) => {
+    doc.querySelector("#all").click();
+    doc.querySelector("#reviewBtn").click();
+    doc.querySelector("#confirmBtn").click();
+    await tick();
+  };
+
+  it("offers Undo before anything is sent, and Keep for each waiting sender", async () => {
+    const { doc, send, progress } = await setup();
+    await confirmBoth(doc);
+    progress(running(2, ["Not processed", "Not processed"], { undo: 9 }));
+    expect(doc.querySelector("#runTitle").textContent).toBe("Starting in 9…");
+    expect(doc.querySelector("#stopBtn").textContent).toBe("Undo");
+    const keep = doc.querySelector('[aria-label="Keep Two"]');
+    keep.focus();
+    progress(running(3, ["Not processed", "Not processed"], { undo: 8 }));
+    expect(doc.activeElement).toBe(keep);
+    keep.click();
+    await tick();
+    expect(send).toHaveBeenLastCalledWith(1, { action: "KEEP", id: B }, { frameId: 0 });
+    progress(running(4, ["Request sent", "Kept"], { undo: 0 }));
+    expect(doc.querySelector("#runTitle").textContent).toBe("Unsubscribing: 1 of 1");
+    expect(doc.querySelector("#stopBtn").textContent).toBe("Stop");
+    expect(keep.hidden).toBe(true);
+  });
+
+  it("lists a sender that was left and opens its emails, Spam included, in the same mailbox", async () => {
+    const { doc, create, progress } = await setup({ url: "https://mail.google.com/mail/u/2/#sub" });
+    expect(doc.querySelector("#historyBtn").hidden).toBe(true);
+    await confirmBoth(doc);
+    progress(running(2, ["Request sent", "Kept"], { phase: "done" }));
+    doc.querySelector("#historyBtn").click();
+    expect(shownStep(doc)).toEqual(["history"]);
+    expect(doc.querySelectorAll("#left li")).toHaveLength(1);
+    expect(doc.querySelector("#left a")).toBeNull();
+    doc.querySelector("#left button").click();
+    expect(create).toHaveBeenCalledWith({ url: `https://mail.google.com/mail/u/2/#search/${encodeURIComponent(`in:anywhere from:${A}`)}` });
+    doc.querySelector("#closeBtn").click();
+    expect(shownStep(doc)).toEqual(["run"]);
+    doc.querySelector("#historyBtn").click();
+    doc.querySelector("#clearBtn").click();
+    expect(doc.querySelector("#historyBtn").hidden).toBe(true);
+  });
+
+  it("does not leave the list when a run reports progress behind it", async () => {
+    const { doc, progress } = await setup();
+    await confirmBoth(doc);
+    progress(running(2, ["Request sent", "Not processed"]));
+    doc.querySelector("#historyBtn").click();
+    progress(running(3, ["Request sent", "Request sent"], { phase: "done" }));
+    expect(shownStep(doc)).toEqual(["history"]);
+    doc.querySelector("#closeBtn").click();
+    expect(shownStep(doc)).toEqual(["run"]);
+  });
+
+  it("marks senders of a run it never saw finish, and forgets an undone run", async () => {
+    const { doc, progress } = await setup();
+    await confirmBoth(doc);
+    doc.querySelector("#historyBtn").click();
+    expect(doc.querySelector("#left").textContent).toMatch(/Maybe left/);
+    doc.querySelector("#closeBtn").click();
+    progress(running(2, ["Not processed", "Not processed"], { phase: "stopped", message: "Undone. Nothing was sent." }));
+    expect(doc.querySelector("#historyBtn").hidden).toBe(true);
+    expect(doc.querySelector("#runNote").textContent).toBe("Undone. Nothing was sent.");
+  });
 });

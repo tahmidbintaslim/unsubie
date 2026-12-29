@@ -8,7 +8,7 @@ const A="alpha@newsletter.example", B="beta@newsletter.example", C="gamma@newsle
 (async()=>{
  const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH});
  try{
- for(const mode of ["normal","wrong-address","stop","account"]){
+ for(const mode of ["normal","undo","wrong-address","stop","account"]){
   const context=await browser.newContext({viewport:{width:320,height:800}});
   const log=[];
   const original="https://mail.google.com/mail/u/0/#sub";
@@ -60,8 +60,16 @@ const A="alpha@newsletter.example", B="beta@newsletter.example", C="gamma@newsle
   assert.match(await popup.locator("#reviewNames").textContent(),new RegExp(B));
   assert.equal(log.length,0);
   await popup.getByRole("button",{name:"Unsubscribe from 1"}).click();
-  if(mode==="stop") await popup.getByRole("button",{name:"Stop",exact:true}).waitFor();
-  if(mode==="stop"){
+  // Every run waits 10 seconds before the first request, and this is the way out.
+  await popup.getByRole("button",{name:"Undo",exact:true}).waitFor();
+  assert.equal(log.length,0);
+  if(mode==="undo"){
+   await popup.getByRole("button",{name:"Undo",exact:true}).click();
+   await popup.getByText("Undone. Nothing was sent.").waitFor();
+   await popup.waitForTimeout(11000);
+   assert.deepEqual(log,[]);
+   assert.equal(await popup.getByRole("button",{name:"Get a sender back"}).isVisible(),false);
+  }else if(mode==="stop"){
    while(!log.length)await popup.waitForTimeout(50);
    await popup.getByRole("button",{name:"Stop",exact:true}).click();
    await popup.waitForTimeout(1000);
@@ -69,6 +77,10 @@ const A="alpha@newsletter.example", B="beta@newsletter.example", C="gamma@newsle
   }else if(mode==="normal"){
    await popup.getByText("Request sent",{exact:true}).waitFor();
    assert.deepEqual(log,[["row",B],["confirm",B]]);
+   // The list of senders you left survives closing the popup.
+   await popup.reload();
+   await popup.getByRole("button",{name:"Get a sender back"}).click();
+   assert.match(await popup.locator("#left").textContent(),new RegExp(B));
   }else{
    await popup.getByText(/Stopped:/).waitFor();
    assert.deepEqual(log,[["row",B]]);

@@ -4,6 +4,7 @@
   if (globalThis.__unsubieSelectionLoaded) return;
   globalThis.__unsubieSelectionLoaded = true;
   const { preview, matches, runSelection, MAX_SENDERS } = globalThis.GmailUnsubscriber;
+  const UNDO_SECONDS = 10;
   let pending = null;
   let run = null;
   const sessionId = crypto.randomUUID();
@@ -28,6 +29,10 @@
       run?.stop();
       return reply({ state });
     }
+    if (request.action === "KEEP") {
+      run?.keep(request.id);
+      return reply({ state });
+    }
     if (request.action === "PREVIEW") {
       if (run) return fail("Unsubie is still working on the last batch.");
       pending = null;
@@ -50,7 +55,7 @@
     if (entries.some((entry) => !entry) || !matches(document, location, selection.ref)) {
       return fail("The Gmail page or account changed. Load your senders again.");
     }
-    run = runSelection({ doc: document, location, ref: selection.ref, entries, onProgress: publish });
+    run = runSelection({ doc: document, location, ref: selection.ref, entries, undoSeconds: UNDO_SECONDS, onProgress: publish });
     run.done.finally(() => { run = null; });
     return reply({ state });
   });

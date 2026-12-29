@@ -79,6 +79,48 @@ describe("selected-sender unsubscribe", () => {
     expect(log).toEqual([]);
   });
 
+  it("waits before the first request, and Undo in that time sends nothing", async () => {
+    const { start, log } = fixture();
+    const seen = [];
+    const run = start([A, B], { undoSeconds: 3, sleep: async () => {}, onProgress: ({ undo }) => { seen.push(undo); if (undo === 2) run.stop(); } });
+    const state = await run.done;
+    expect(seen.slice(0, 2)).toEqual([3, 2]);
+    expect(log).toEqual([]);
+    expect(state).toMatchObject({ phase: "stopped", undo: 0, message: "Undone. Nothing was sent." });
+  });
+
+  it("starts by itself when the undo time runs out", async () => {
+    const { start, log } = fixture();
+    await start([A], { undoSeconds: 3 }).done;
+    expect(log).toEqual([["row", A], ["confirm", A]]);
+  });
+
+  it("keeps a sender the user changed their mind about, and goes on with the rest", async () => {
+    const { start, log } = fixture();
+    const run = start([A, B, C]);
+    run.keep(B);
+    const state = await run.done;
+    expect(log.map(([, id]) => id)).toEqual([A, A, C, C]);
+    expect(state.phase).toBe("done");
+    expect(state.results[1].outcome).toBe("Kept");
+  });
+
+  it("cancels Gmail's box when the sender is kept while the box is opening", async () => {
+    const { start, open, log } = fixture({ delay: true });
+    const run = start([A], { sleep: async (ms) => { if (ms === POLL && !log.some(([what]) => what === "cancel")) { run.keep(A); open(A); } } });
+    const state = await run.done;
+    expect(log).toEqual([["row", A], ["cancel", A]]);
+    expect(state).toMatchObject({ phase: "done", results: [{ outcome: "Kept" }] });
+  });
+
+  it("cannot keep a sender whose request was already sent", async () => {
+    const { start } = fixture();
+    const run = start([A]);
+    await run.done;
+    run.keep(A);
+    expect(run.getState().results[0].outcome).toBe("Request sent");
+  });
+
   it("does not start the next sender after Stop", async () => {
     const { start, log } = fixture();
     const run = start([A, B], { sleep: async (ms) => { if (ms === 600) run.stop(); } });
