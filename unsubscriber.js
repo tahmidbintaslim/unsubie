@@ -181,7 +181,15 @@
     const ids = mailIds(text).filter((id) => id !== account);
     if (ids.length) return ids.length === 1 && ids[0] === sender.id;
     // "Shop" must not pass for a dialog about "Shop Outlet" or "Shopping News".
-    const has = (name) => new RegExp(`(?<![\\p{L}\\p{N}])${name.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?![\\p{L}\\p{N}])`, "iu").test(text);
+    const lower = text.toLowerCase();
+    const has = (name) => {
+      const wanted = name.toLowerCase();
+      if (!wanted) return false;
+      for (let at = lower.indexOf(wanted); at !== -1; at = lower.indexOf(wanted, at + 1)) {
+        if (!/[\p{L}\p{N}]$/u.test(lower.slice(0, at)) && !/^[\p{L}\p{N}]/u.test(lower.slice(at + wanted.length))) return true;
+      }
+      return false;
+    };
     const rivals = all.filter((other) => other.id !== sender.id && other.label.length >= sender.label.length);
     return has(sender.label) && !rivals.some((other) => has(other.label));
   };
