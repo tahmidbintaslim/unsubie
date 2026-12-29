@@ -5,7 +5,7 @@ const A = "one@news.example", B = "keep@news.example";
 const PAGE = "https://mail.google.com/mail/u/0/#sub";
 const tick = () => new Promise((resolve) => setImmediate(resolve));
 const ready = { phase: "idle", message: "Ready", sessionId: "fixture", revision: 0 };
-const list = { token: "preview", state: ready, entries: [{ id: A, label: "<a>Sender One</a>", count: 12 }, { id: B, label: "Sender Two", count: null }] };
+const list = { token: "preview", state: ready, entries: [{ id: A, label: "<a>Sender One</a>", count: "10-20" }, { id: B, label: "Sender Two", count: null }] };
 
 const setup = async ({ url = PAGE, status, preview = list } = {}) => {
   const win = createWindow({ body: readRepoFile("popup.html").split("<body>")[1].split("</body>")[0] });

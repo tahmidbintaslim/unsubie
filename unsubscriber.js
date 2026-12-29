@@ -15,8 +15,9 @@
   const BUTTON = 'button, [role="button"]';
   const CONTROL = `${BUTTON}, a`;
   const ADDRESS = /[a-z0-9.!#$%&'*+/=?^_`{|}~-]+@[a-z0-9-]+(?:\.[a-z0-9-]+)+/gi;
-  const COUNT = /(\d[\d,.]*)\+?\s+(?:recent\s+)?(?:emails?|messages?)\b/i;
-  const MODIFIED_COUNT = /^(?:fewer than |less than |more than |about )?\d[\d,.]*\+?\s+(?:recent\s+)?(?:emails?|messages?)\b/i;
+  // Gmail shows ranges: "20+ emails recently", "10-20 emails recently", "10 or fewer emails recently".
+  const COUNT = /(\d[\d,.]*(?:\+|\s*[-–]\s*\d[\d,.]*|\s+or\s+(?:fewer|more))?)\s+(?:recent\s+)?(?:emails?|messages?)\b/i;
+  const ONLY_COUNT = new RegExp(`^(?:fewer than |less than |more than |about )?${COUNT.source}`, "i");
 
   const clean = (text) => (text || "").replace(/\s+/g, " ").trim();
   // The domain is case-insensitive, the part before @ is not.
@@ -146,10 +147,10 @@
       const address = addressOf(row, account);
       const named = /^unsubscribe from (.+)$/i.exec(label(button))?.[1];
       // Skip the one-letter avatar, the address and the email count.
-      const name = named || text.find((part) => part.length > 1 && !mailIds(part).length && !MODIFIED_COUNT.test(part)) || address;
+      const name = named || text.find((part) => part.length > 1 && !mailIds(part).length && !ONLY_COUNT.test(part)) || address;
       if (address === undefined || !name) return null;
       const count = COUNT.exec(text.join(" "));
-      return { id: address || `name:${name}`, label: name, count: count ? Number(count[1].replace(/\D/g, "")) : null, button };
+      return { id: address || `name:${name}`, label: name, count: count ? count[1] : null, button };
     }).filter(Boolean);
     return found.filter(({ id }) => found.filter((other) => other.id === id).length === 1);
   };

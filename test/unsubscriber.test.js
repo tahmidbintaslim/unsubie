@@ -95,7 +95,7 @@ describe("selected-sender unsubscribe", () => {
   });
 });
 
-// Shapes Gmail is thought to use. None of these has been checked on a real inbox yet.
+// Shapes Gmail is thought to use. Only the table below was seen on a real inbox.
 describe("other shapes of the page", () => {
   const plainRow = (name, id = "", count = "") => `<li><a href="#sub_m/x"><span>${name}</span><span>${id}</span><span>${count}</span><button>Unsubscribe</button></a></li>`;
   const page = (rows, dialog, { path = "?tab=rm&ogbl", lang = "en" } = {}) => {
@@ -123,9 +123,17 @@ describe("other shapes of the page", () => {
   };
   const ask = (name) => `<div role="dialog"><h3>Unsubscribe from ${name}?</h3><button>Cancel</button><button>Unsubscribe</button></div>`;
 
+  // The shape of the live page on 29 Dec 2026, with invented senders: a table row, an
+  // avatar letter, a zero-size icon button beside the text button, and a count range.
+  it("reads the live Gmail table", () => {
+    const live = (name, id, count) => `<tr role="row" aria-label="Sender details"><td role="gridcell"><span>${name[0]}</span></td><td role="gridcell">${name}</td><td role="gridcell">${id}</td><td role="gridcell">${count} recently</td><td role="gridcell"><div data-email="${id}"><span><button role="button" aria-label="Unsubscribe" hidden></button><div role="tooltip" aria-hidden="true">Unsubscribe</div></span><span><button role="button" aria-label="Unsubscribe"><span>Unsubscribe</span></button><div role="tooltip" aria-hidden="true">Unsubscribe</div></span></div></td></tr>`;
+    const { api, doc } = page([`<table role="grid"><tbody>${live("Shop", A, "20+ emails")}${live("News", B, "10-20 emails")}${live("8 Hours", C, "10 or fewer emails")}</tbody></table>`]);
+    expect(api.preview(doc).entries).toEqual([{ id: A, label: "Shop", count: "20+" }, { id: B, label: "News", count: "10-20" }, { id: C, label: "8 Hours", count: "10 or fewer" }]);
+  });
+
   it("reads a list opened with Gmail's usual query string, with email counts", () => {
     const { api, doc } = page([plainRow("Shop", A, "1,204 emails"), plainRow("News", B)], ask);
-    expect(api.preview(doc).entries).toEqual([{ id: A, label: "Shop", count: 1204 }, { id: B, label: "News", count: null }]);
+    expect(api.preview(doc).entries).toEqual([{ id: A, label: "Shop", count: "1,204" }, { id: B, label: "News", count: null }]);
   });
 
   it("presses a button inside the row's link without opening the messages", async () => {

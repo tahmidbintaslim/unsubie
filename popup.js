@@ -116,7 +116,7 @@ const load = async () => {
     if (entry.count !== null && entry.count !== undefined) {
       const count = document.createElement("span");
       count.className = "count";
-      count.textContent = plural(entry.count, "email");
+      count.textContent = `${entry.count} ${entry.count === "1" ? "email" : "emails"}`;
       item.append(count);
     }
     return item;
