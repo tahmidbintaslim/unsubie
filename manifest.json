@@ -3,7 +3,7 @@
   "name": "Unsubie: Bulk Unsubscribe for Gmail™",
   "short_name": "Unsubie",
   "version": "1.0.0",
-  "description": "Bulk unsubscribe from Gmail newsletters in one click. Runs in your browser: no inbox access, no servers, no data.",
+  "description": "Choose which Gmail newsletters to leave. Review the selected senders before sending unsubscribe requests.",
   "icons": {
     "16": "icons/icon16.png",
     "48": "icons/icon48.png",

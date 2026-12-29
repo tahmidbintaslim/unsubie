@@ -1,6 +1,6 @@
 # Store listing: Unsubie
 
-Paste these fields into each store's dashboard (Chrome, Edge, Opera, Firefox); per-store steps are in [`submission.md`](submission.md). Package: `npm run package` → `dist/unsubie-<version>.zip`.
+Draft for review after live disposable-account QA. Do not upload or publish yet. Existing screenshots show an obsolete all-sender workflow and must be regenerated.
 
 ## Name
 
@@ -8,11 +8,9 @@ Paste these fields into each store's dashboard (Chrome, Edge, Opera, Firefox); p
 
 ## Summary
 
-The summary must match `manifest.json` `description` (a test checks both).
-
 ```
 <!-- summary -->
-Bulk unsubscribe from Gmail newsletters in one click. Runs in your browser: no inbox access, no servers, no data.
+Choose which Gmail newsletters to leave. Review the selected senders before sending unsubscribe requests.
 ```
 
 ## Category and language
@@ -21,45 +19,22 @@ Productivity (Workflow & Planning). English.
 
 ## Detailed description
 
-```
-Clean out newsletters without handing your inbox to anyone.
+In English-language desktop Gmail, open Manage subscriptions and load senders in Unsubie. Check only the addresses you want to leave. Review the selection, then confirm the exact number of requests.
 
-Unsubie works through Gmail's own "Manage subscriptions" page for you. Press Start and it unsubscribes from each sender in turn, confirming Gmail's dialog, right in the Gmail tab you already have open. No sign-in, no Google API access, no servers, no tracking.
+Unsubie stops if it can’t match Gmail’s confirmation to the selected sender. You can stop a batch, but requests already sent can’t be undone. Results distinguish requests sent, senders needing manual action, and senders not processed.
 
-Most unsubscribe tools ask for full read access to your email and process it on their servers. Unsubie does the clicks you would make yourself, locally, and nothing more.
-
-HOW IT WORKS
-1. In Gmail on your computer, open "Manage subscriptions" in the left menu (it may be under "More").
-2. Click the Unsubie icon and press "Start sweep".
-3. Leave the tab alone while it runs. Press Stop at any time.
-
-WHAT IT DOES
-• Unsubscribes from each sender on the page, one at a time, and confirms Gmail's one-click Unsubscribe dialog.
-• Skips senders without one-click unsubscribe. Optional: open their "Go to website" page instead (off by default, at most 5 per run).
-• Shows live counts. Stops by itself if you leave the page, after 250 senders, or if a dialog misbehaves.
-
-PRIVACY
-• Two permissions: activeTab and scripting. No access to any site until you open the popup on Gmail and press Start.
-• Never opens, reads, moves or deletes your email.
-• No network requests of its own, no storage, no analytics. The optional Go to website setting opens the sender's own page in a new tab, as Gmail's button does. The source is open: github.com/tahmidbintaslim/unsubie
-
-There is no undo: a run unsubscribes from every sender on the page. Works with Gmail's English interface.
+The extension makes no network requests of its own. It never opens a sender's website; it marks that sender as needing manual action.
 
 Unsubie is not affiliated with or endorsed by Google. Gmail is a trademark of Google LLC. Use of this trademark is subject to Google Permissions.
-```
 
-## Privacy practices tab
+## Privacy practices
 
-- **Single purpose:** On Gmail's Manage subscriptions page, clicks Unsubscribe for each sender in turn and confirms Gmail's dialog, after the user presses Start.
-- **`activeTab` justification:** Gives the extension access to the Gmail tab the user opened the popup from, only when they open it, so it can check the page is Manage subscriptions and run there. It has no access to any other tab or site.
-- **`scripting` justification:** Injects the extension's own two script files (`unsubscriber.js`, `content.js`) into that tab when the user presses Start. No remote code; nothing runs before Start.
+- **Single purpose:** Preview selected Gmail subscription senders and send explicitly authorized unsubscribe requests inside Gmail.
+- **Permissions:** `activeTab` identifies the currently selected Gmail tab; `scripting` loads the bundled handler when the user requests a preview.
+- **Data handled locally:** The Gmail account label, sender names and email addresses, and the Manage subscriptions page needed to verify the selection. Treat this as personally identifiable information and website content in the Store disclosure even though it stays in tab memory. No OAuth, remote code, or persistent storage.
 - **Remote code:** No, I am not using remote code.
-- **Data usage:** Google counts data handled only on the device as user data too (https://developer.chrome.com/docs/webstore/program-policies/user-data-faq), so disclose what it reads:
-  - Tick **Website content** (it reads the Manage subscriptions page) and **Personally identifiable information** (that page shows sender names and email addresses).
-  - Tick all three certifications: not sold to third parties, not used for unrelated purposes, not used for creditworthiness or lending.
-  - If a free-text box is offered: "Read only in the user's own browser tab while a run is going, to find and press Unsubscribe. Never stored, never transmitted."
-  - Edge Partner Center asks the same question; give the same answer there.
-- **Privacy policy URL:** `https://unsubie.tahmid.space/privacy` (live).
+- **Certifications:** not sold to third parties, not used for unrelated purposes, not used for creditworthiness or lending. Edge Partner Center asks the same questions; give the same answers.
+- **Privacy policy:** https://unsubie.tahmid.space/privacy
 
 ## Account
 

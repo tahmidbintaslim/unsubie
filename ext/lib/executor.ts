@@ -2,8 +2,10 @@ import { AuthError } from "./gmail";
 import type { UnsubMethods } from "./listUnsubscribe";
 
 export type LogEntry = { sender: string; method: "one-click" | "mailto" | "website" | "none"; at: number; ok: boolean };
+export class UnverifiedRequest extends Error {}
+
 export type ExecDeps = {
-  post: (url: string) => Promise<void>;
+  post: (url: string, signal?: AbortSignal) => Promise<void>;
   sendRaw: (raw: string) => Promise<void>;
   openTab: (url: string) => Promise<void>;
   now: () => number;
@@ -29,15 +31,22 @@ function buildMailto(mailto: string): string | null {
   }
 }
 
-export async function unsubscribeOne(sender: string, m: UnsubMethods, deps: ExecDeps): Promise<LogEntry> {
+export async function unsubscribeOne(sender: string, m: UnsubMethods, deps: ExecDeps, signal?: AbortSignal): Promise<LogEntry> {
   const done = (method: LogEntry["method"], ok: boolean): LogEntry => ({ sender, method, at: deps.now(), ok });
+  if (signal?.aborted) return done("none", false);
   if (m.oneClickUrl) {
-    try { await deps.post(m.oneClickUrl); return done("one-click", true); } catch { /* fall through */ }
+    try { await deps.post(m.oneClickUrl, signal); return done("one-click", true); }
+    catch (error) {
+      // An opaque/timed-out request might already have reached the recipient.
+      // Never treat it as success or try another route automatically.
+      if (error instanceof UnverifiedRequest || signal?.aborted) return done("one-click", false);
+    }
   }
   const raw = m.mailto ? buildMailto(m.mailto) : null;
   if (raw) {
     try { await deps.sendRaw(raw); return done("mailto", true); } catch (e) { if (e instanceof AuthError) throw e; /* else fall through */ }
   }
+  if (signal?.aborted) return done("none", false);
   if (m.url) {
     try { await deps.openTab(m.url); return done("website", true); } catch { /* fall through */ }
   }
@@ -56,7 +65,7 @@ export async function runBatch(
     if (out.length >= MAX_PER_RUN || signal?.aborted) break;
     if (seen.has(sender)) continue;
     seen.add(sender);
-    const e = await unsubscribeOne(sender, methods, deps);
+    const e = await unsubscribeOne(sender, methods, deps, signal);
     out.push(e);
     onEntry?.(e);
   }

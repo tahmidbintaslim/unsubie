@@ -1,96 +1,60 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
-import { createWindow, loadScript } from "./dom.js";
-import { mountGmail } from "./fake-gmail.js";
+import { describe, expect, it } from "vitest";
+import { loadScript } from "./dom.js";
+import { A, B, fixture } from "./selection-fixture.js";
 
-const listeners = [];
-const progress = [];
-let win;
-
-beforeAll(() => {
-  win = createWindow();
-  win.chrome = {
-    runtime: {
-      id: "test-extension",
-      sendMessage: vi.fn(async (message) => {
-        progress.push(message);
-      }),
-      onMessage: { addListener: (listener) => listeners.push(listener) },
-    },
+function bridge(options) {
+  const f = fixture(options);
+  let listener;
+  let latest;
+  f.win.chrome = { runtime: {
+    id: "unsubie",
+    onMessage: { addListener: (callback) => { listener = callback; } },
+    sendMessage: async (message) => { latest = message.state; },
+  } };
+  loadScript(f.win, "content.js");
+  const send = (action, payload = {}, sender = { id: "unsubie" }) => {
+    let result;
+    listener({ action, ...payload }, sender, (data) => { result = data; });
+    return result;
   };
-  // popup.js injects both files on every Start.
-  for (let i = 0; i < 2; i += 1) {
-    loadScript(win, "unsubscriber.js");
-    loadScript(win, "content.js");
-  }
-});
+  return { ...f, send, latest: () => latest };
+}
 
-const ask = (request) => new Promise((resolve) => listeners[0](request, {}, resolve));
-
-describe("content.js", () => {
-  it("adds one message listener however often it is injected", () => {
-    expect(listeners).toHaveLength(1);
+describe("one-use selection approval", () => {
+  it.each(["START", "CONFIRM"])("rejects %s without an issued preview", (action) => {
+    const { send, log } = bridge();
+    expect(send(action, { ids: [A] })?.state.phase).not.toBe("running");
+    expect(log).toEqual([]);
   });
 
-  it("refuses to start off the subscriptions view", async () => {
-    const gmail = mountGmail(win);
-    gmail.win.location.hash = "#inbox";
-    const { state } = await ask({ action: "START" });
-    expect(state.phase).toBe("wrong-page");
-    expect(gmail.log).toEqual([]);
-    gmail.unmount();
+  it.each([{ ids: [] }, { ids: [A, A] }, { ids: ["foreign@example.com"] }])("rejects invalid selections %j", ({ ids }) => {
+    const { send, log } = bridge();
+    const { token } = send("PREVIEW");
+    expect(send("CONFIRM", { token, ids }).message).toBeTruthy();
+    expect(log).toEqual([]);
   });
 
-  it("answers START, STATUS and STOP with the run state", async () => {
-    const gmail = mountGmail(win);
-    const started = await ask({ action: "START", allowWebsites: false });
-    expect(started.state).toMatchObject({ phase: "running", unsubscribed: 0 });
-
-    const again = await ask({ action: "START" });
-    expect(again.state.phase).toBe("running");
-
-    const stopped = await ask({ action: "STOP" });
-    expect(stopped.state.phase).toBe("stopped");
-    expect((await ask({ action: "STATUS" })).state.phase).toBe("stopped");
-    expect(progress.at(-1)).toEqual({ type: "PROGRESS", state: stopped.state });
-    gmail.unmount();
+  it("rejects an outdated preview token", () => {
+    const { send, log } = bridge();
+    const { token } = send("PREVIEW");
+    send("PREVIEW");
+    expect(send("CONFIRM", { token, ids: [A] }).message).toBeTruthy();
+    expect(log).toEqual([]);
   });
 
-  it("ignores a stopped run that winds down after a new Start", async () => {
-    const gmail = mountGmail(win);
-    try {
-      await ask({ action: "START" });
-      await ask({ action: "STOP" });
-      const from = progress.length;
-      expect((await ask({ action: "START" })).state.phase).toBe("running");
-
-      // The stopped run wakes from its wait first and ends; then the new run
-      // finishes its first sender.
-      await vi.waitFor(() => expect(progress.at(-1).state.unsubscribed).toBe(1), { timeout: 5000 });
-      const phases = progress.slice(from).map((message) => message.state.phase);
-      expect(phases).toEqual(phases.map(() => "running"));
-      expect((await ask({ action: "STATUS" })).state.phase).toBe("running");
-    } finally {
-      await ask({ action: "STOP" });
-      gmail.unmount();
-    }
+  it("rejects requests from an injected tab or a different extension", () => {
+    const { send } = bridge();
+    expect(send("PREVIEW", {}, { id: "other" })).toBeUndefined();
+    expect(send("PREVIEW", {}, { id: "unsubie", tab: { id: 2 } })).toBeUndefined();
   });
 
-  it("reports done on an empty list", async () => {
-    const gmail = mountGmail(win);
-    gmail.emptyList();
-    const { state } = await ask({ action: "START" });
-    expect(state).toMatchObject({ phase: "done", attempted: 0 });
-    gmail.unmount();
-  });
-
-  it("stops the run when the extension is reloaded or removed", async () => {
-    const gmail = mountGmail(win);
-    await ask({ action: "START" });
-    delete win.chrome.runtime.id;
-    await vi.waitFor(async () => expect((await ask({ action: "STATUS" })).state.phase).toBe("stopped"), {
-      timeout: 5000,
-    });
-    expect(gmail.rows().length).toBeGreaterThanOrEqual(4);
-    gmail.unmount();
+  it("runs a valid selection once; cannot reuse the token or double-start", async () => {
+    const { send, log } = bridge();
+    const { token } = send("PREVIEW");
+    expect(send("CONFIRM", { token, ids: [B] }).state.phase).toBe("running");
+    expect(send("CONFIRM", { token, ids: [A] }).message).toBeTruthy();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(log).toEqual([["row", B], ["confirm", B]]);
+    expect(send("CONFIRM", { token, ids: [A] }).message).toBeTruthy();
   });
 });
