@@ -30,7 +30,7 @@ It never gets access to the inbox. Other bulk-unsubscribe tools ask to read your
 
 - Free version (in testing, no public download): unsubscribe from selected senders on Gmail's Manage subscriptions page, up to 50 per preview; senders without one-click are marked for manual action; stops on Stop, or when the page, account or confirmation can't be verified.
 - There is no undo. Nothing is selected by default, and only selected senders are processed.
-- English Gmail interface only. Not yet verified on a real Gmail account.
+- English Gmail interface only. The page code worked on one real account on 29 Dec 2026 (two senders); the installed popup has not been run there.
 - Pro (in development, not released): AI recommendations for senders never opened, sender categories, rules in plain English, newsletter digest. It will use Google sign-in and the Gmail API inside the browser, opt-in. The site must label every Pro mention "In development".
 - Later: a local MCP server, a Claude Skill and a Claude Code plugin.
 - Not affiliated with Google. "Gmail" may only be used descriptively ("for Gmail").

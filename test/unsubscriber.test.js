@@ -95,7 +95,7 @@ describe("selected-sender unsubscribe", () => {
   });
 });
 
-// Shapes Gmail is thought to use. Only the table below was seen on a real inbox.
+// Guessed Gmail shapes. The live table and dialog below were seen on a real inbox.
 describe("other shapes of the page", () => {
   const plainRow = (name, id = "", count = "") => `<li><a href="#sub_m/x"><span>${name}</span><span>${id}</span><span>${count}</span><button>Unsubscribe</button></a></li>`;
   const page = (rows, dialog, { path = "?tab=rm&ogbl", lang = "en" } = {}) => {
@@ -129,6 +129,14 @@ describe("other shapes of the page", () => {
     const live = (name, id, count) => `<tr role="row" aria-label="Sender details"><td role="gridcell"><span>${name[0]}</span></td><td role="gridcell">${name}</td><td role="gridcell">${id}</td><td role="gridcell">${count} recently</td><td role="gridcell"><div data-email="${id}"><span><button role="button" aria-label="Unsubscribe" hidden></button><div role="tooltip" aria-hidden="true">Unsubscribe</div></span><span><button role="button" aria-label="Unsubscribe"><span>Unsubscribe</span></button><div role="tooltip" aria-hidden="true">Unsubscribe</div></span></div></td></tr>`;
     const { api, doc } = page([`<table role="grid"><tbody>${live("Shop", A, "20+ emails")}${live("News", B, "10-20 emails")}${live("8 Hours", C, "10 or fewer emails")}</tbody></table>`]);
     expect(api.preview(doc).entries).toEqual([{ id: A, label: "Shop", count: "20+" }, { id: B, label: "News", count: "10-20" }, { id: C, label: "8 Hours", count: "10 or fewer" }]);
+  });
+
+  // Gmail's confirmation on 29 Dec 2026: an alertdialog that names the sender and address.
+  it("confirms in the live Gmail dialog", async () => {
+    const live = (name) => `<div role="alertdialog" aria-modal="true" aria-labelledby="t"><h2 id="t"><span>Unsubscribe</span></h2><div><div>Do you want to stop getting messages from all mailing lists from ${name} (${name === "Shop" ? A : B})?<a href="#">Learn more</a></div></div><div><div><button data-mdc-dialog-action="cancel"><span></span><span>Cancel</span></button></div><div><button data-mdc-dialog-action="ok"><span></span><span>Unsubscribe</span></button></div></div></div>`;
+    const { run, log } = page([plainRow("Shop", A), plainRow("News", B)], live);
+    expect(await run(A)).toMatchObject({ phase: "done", results: [{ outcome: "Request sent" }] });
+    expect(log).toEqual(["row Shop", "Unsubscribe"]);
   });
 
   it("reads a list opened with Gmail's usual query string, with email counts", () => {
