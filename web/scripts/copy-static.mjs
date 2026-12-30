@@ -1,34 +1,14 @@
-// After `vite build`: copy the live demo and what it fetches into dist at the
-// same paths they have in the repo, so /demo/ works on the deployed site.
+// Ship brand assets and the store screenshots the home page shows, and the install ZIP. Not loose extension scripts or test fixtures.
 import { execFileSync } from "node:child_process";
-import { cpSync, mkdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-
-const web = join(dirname(fileURLToPath(import.meta.url)), "..");
-const repo = join(web, "..");
-const dist = join(web, "dist");
-
-// docs/store and docs/images sit beside the built docs/index.html page.
-for (const path of [
-  "demo",
-  "test/fixtures",
-  "popup.html",
-  "popup.js",
-  "unsubscriber.js",
-  "content.js",
-  "fonts",
-  "icons",
-  "docs/images",
-  "docs/store",
-  "brand",
-]) {
-  mkdirSync(dirname(join(dist, path)), { recursive: true });
-  cpSync(join(repo, path), join(dist, path), { recursive: true });
-}
-
-// The install download: build the store zip from the repo's own files and serve it at a stable URL.
+import { cpSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+const dist = join(import.meta.dirname, "../dist");
+const repo = join(import.meta.dirname, "../..");
+for (const path of ["brand", "docs/store"]) cpSync(join(repo, path), join(dist, path), { recursive: true });
+// The same package the stores get, under a stable name.
 execFileSync(process.execPath, [join(repo, "scripts/package.mjs")], { stdio: "inherit" });
 const { version } = JSON.parse(readFileSync(join(repo, "manifest.json"), "utf8"));
 mkdirSync(join(dist, "download"), { recursive: true });
 cpSync(join(repo, "dist", `unsubie-${version}.zip`), join(dist, "download/unsubie.zip"));
+mkdirSync(join(dist, "demo"), { recursive: true });
+writeFileSync(join(dist, "demo/index.html"), '<!doctype html><html lang="en"><meta charset="utf-8"><title>Unsubie demo moved</title><link rel="canonical" href="https://unsubie.tahmid.space/try/"><p><a href="/try/">Open the Unsubie demo</a></p></html>\n');

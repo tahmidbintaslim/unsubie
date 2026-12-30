@@ -14,6 +14,9 @@
       --accent-fg: #FFFFFF;
       --surface: #FFF4EE;
       --focus: #C2360F;
+      --line: #F0DFD6;
+      --field: #967F8B;
+      --ok: #1D6B45;
       color-scheme: light dark;
     }
     @media (prefers-color-scheme: dark) {
@@ -25,93 +28,116 @@
         --accent-fg: #1B0C15;
         --surface: #2A1220;
         --focus: #FF8A65;
+        --line: #3D2432;
+        --field: #92778A;
+        --ok: #7FD8A8;
       }
     }
+    * { box-sizing: border-box; }
     body {
-      width: 240px;
-      font-family: "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 14px;
-      margin: 0;
-      color: var(--fg);
-      background: var(--bg);
+      width: 360px; max-width: 100%; margin: 0;
+      font: 14px/1.4 "Figtree", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      color: var(--fg); background: var(--bg);
     }
-    h1 {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      margin: 0 0 12px;
-      font-size: 16px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
-    }
-    h1 img {
-      width: 20px;
-      height: 20px;
-    }
+    [hidden] { display: none !important; }
+    header { display: flex; align-items: center; gap: 8px; padding: 12px 16px; }
+    header img { width: 24px; height: 24px; }
+    .link { min-height: 32px; margin-left: auto; padding: 4px 8px; font-size: 13px; background: none; color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
+    .row button { min-height: 36px; padding: 6px 12px; flex: none; font-size: 13px; }
+    h1 { margin: 0; font-size: 16px; font-weight: 700; }
+    h2 { margin: 0; font-size: 18px; font-weight: 700; line-height: 1.25; text-wrap: balance; }
+    h2:focus { outline: none; }
+    p { margin: 0; }
+    .step { padding: 4px 16px 16px; display: grid; gap: 12px; }
+    .muted, small { color: var(--muted); font-size: 13px; }
     button {
-      width: 100%;
-      padding: 9px;
-      border: none;
-      border-radius: 8px;
-      font: inherit;
-      font-weight: 600;
-      font-size: 13px;
-      cursor: pointer;
-      margin-bottom: 8px;
+      min-height: 44px; padding: 8px 16px; border: 0; border-radius: 10px;
+      font: inherit; font-weight: 650; color: var(--fg); background: var(--surface); cursor: pointer;
+      transition: filter .15s, transform .1s;
     }
-    button:focus-visible,
-    input:focus-visible {
-      outline: 2px solid var(--focus);
-      outline-offset: 2px;
-    }
-    #startBtn {
-      background: var(--accent);
-      color: var(--accent-fg);
-    }
-    #startBtn:disabled {
-      opacity: 0.55;
-      cursor: default;
-    }
-    #startBtn:hover:not(:disabled) {
-      /* darker on hover keeps text contrast above 4.5:1 in both themes */
-      filter: brightness(0.92);
-    }
-    #stopBtn {
-      background: var(--surface);
-      color: var(--fg);
-    }
-    #stopBtn:hover {
-      filter: brightness(0.96);
-    }
-    #status {
-      font-size: 12px;
-      color: var(--muted);
-      text-align: center;
-      margin-top: 6px;
-    }
-    .option {
-      display: flex;
-      align-items: flex-start;
-      gap: 8px;
-      font-size: 12px;
-      color: var(--muted);
-      margin: 2px 0 10px;
-    }
-    .option input {
-      margin: 1px 0 0;
-      accent-color: var(--accent);
-    }
+    button:hover:not(:disabled) { filter: brightness(.94); }
+    button:active:not(:disabled) { transform: scale(.98); }
+    button:disabled { cursor: not-allowed; opacity: .55; }
+    .primary { background: var(--accent); color: var(--accent-fg); }
+    :is(button, input):focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+    .actions { display: flex; gap: 8px; }
+    .actions .primary { flex: 1; }
+    #filter { width: 100%; min-height: 44px; padding: 8px 12px; font: inherit; color: var(--fg); background: var(--bg); border: 1px solid var(--field); border-radius: 10px; }
+    #filter::placeholder { color: var(--muted); opacity: 1; }
+    fieldset { min-width: 0; border: 0; padding: 0; margin: 0; }
+    legend { padding: 0; margin-bottom: 8px; }
+    .list { list-style: none; margin: 0 -16px; padding: 0; max-height: 212px; overflow: auto; border-block: 1px solid var(--line); }
+    .row { display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 16px; }
+    .row + .row { border-top: 1px solid var(--line); }
+    label.row { cursor: pointer; }
+    label.row:hover, label.row:has(:checked) { background: var(--surface); }
+    .row input { width: 18px; height: 18px; margin: 0; flex: none; accent-color: var(--accent); }
+    .who { flex: 1; min-width: 0; overflow-wrap: anywhere; font-weight: 600; }
+    .who small { display: block; font-weight: 400; }
+    .count, .outcome { flex: none; font-size: 13px; color: var(--muted); font-variant-numeric: tabular-nums; }
+    .outcome[data-outcome="Request sent"] { color: var(--ok); font-weight: 600; }
+    .outcome[data-outcome="Needs manual action"] { color: var(--accent); font-weight: 600; }
+    .all { margin: 0 -16px; }
+    progress { width: 100%; height: 8px; appearance: none; border: 0; border-radius: 4px; overflow: hidden; background: var(--surface); }
+    progress::-webkit-progress-bar { background: var(--surface); }
+    progress::-webkit-progress-value { background: var(--accent); transition: width .3s; }
+    progress::-moz-progress-bar { background: var(--accent); }
+    @media (prefers-reduced-motion: reduce) { *, ::-webkit-progress-value { transition: none !important; } }
   </style>
 </head>
 <body>
-  <h1><img src="icons/icon48.png" alt=""> Unsubie</h1>
-  <label class="option">
-    <input id="allowWebsites" type="checkbox">
-    When a sender has no one-click unsubscribe, open its "Go to website" link (up to 5 per run)
-  </label>
-  <button id="startBtn">Start sweep</button>
-  <button id="stopBtn">Stop</button>
-  <div id="status" role="status" aria-live="polite">Ready</div>
+  <header><img src="icons/icon48.png" alt=""><h1>Unsubie</h1><button id="historyBtn" class="link" type="button" hidden>Get a sender back</button></header>
+
+  <section class="step" id="start" aria-labelledby="startTitle">
+    <h2 id="startTitle">See who emails you</h2>
+    <p id="startText" class="muted">Gmail keeps a list of your subscriptions. Unsubie works on that page.</p>
+    <div class="actions"><button id="openBtn" class="primary" type="button">Open Manage subscriptions</button></div>
+  </section>
+
+  <section class="step" id="selection" aria-label="Pick senders" hidden>
+    <h2 id="selectionTitle" tabindex="-1"></h2>
+    <input id="filter" type="search" placeholder="Search senders" aria-label="Search senders" autocomplete="off">
+    <fieldset>
+      <legend class="muted">Tick the ones you want to leave.</legend>
+      <label class="row all"><input id="all" type="checkbox"><span class="who" id="allText"></span></label>
+      <div id="senders" class="list"></div>
+    </fieldset>
+    <div class="actions"><button id="reviewBtn" class="primary" type="button" disabled>Pick at least one</button></div>
+  </section>
+
+  <section class="step" id="review" aria-labelledby="reviewTitle" hidden>
+    <h2 id="reviewTitle" tabindex="-1"></h2>
+    <p class="muted">Gmail will ask only these senders to stop. You get 10 seconds to undo before the first request goes out.</p>
+    <ul id="reviewNames" class="list"></ul>
+    <div class="actions">
+      <button id="backBtn" type="button">Back</button>
+      <button id="confirmBtn" class="primary" type="button"></button>
+    </div>
+  </section>
+
+  <section class="step" id="run" aria-labelledby="runTitle" hidden>
+    <h2 id="runTitle" tabindex="-1"></h2>
+    <progress id="progress" aria-labelledby="runTitle" value="0" max="1"></progress>
+    <p id="runNote" class="muted"></p>
+    <ul id="results" class="list" aria-label="Results for the senders you picked"></ul>
+    <div class="actions">
+      <button id="stopBtn" class="primary" type="button">Stop</button>
+      <button id="againBtn" class="primary" type="button" hidden>Pick more senders</button>
+    </div>
+  </section>
+
+  <section class="step" id="history" aria-labelledby="historyTitle" hidden>
+    <h2 id="historyTitle" tabindex="-1">Get a sender back</h2>
+    <p class="muted">Gmail puts new emails from these senders in Spam. Find one, open it and click <b>Report not spam</b>. If the sender has already removed you, sign up again on their website.</p>
+    <ul id="left" class="list" aria-label="Senders you left"></ul>
+    <p class="muted">This list is kept only in this browser.</p>
+    <div class="actions">
+      <button id="clearBtn" type="button">Clear list</button>
+      <button id="closeBtn" class="primary" type="button">Done</button>
+    </div>
+  </section>
+
+  <p id="status" class="step muted" role="status" aria-live="polite" hidden></p>
 
   <script src="unsubscriber.js"></script>
   <script src="popup.js"></script>

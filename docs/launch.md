@@ -1,6 +1,6 @@
 # Launch copy: Unsubie v1
 
-Post only after the store listing is live and the real-Gmail checklist in the README passes. Replace `<store-url>`.
+Post only after the store listing is live and the real-Gmail [release checklist](release-checklist.md) passes. Replace `<store-url>`.
 
 ## Wedge
 
@@ -16,7 +16,7 @@ Post only after the store listing is live and the real-Gmail checklist in the RE
 >
 > Most tools that do this in bulk want OAuth read access to your whole inbox, and at least one well-known service sold data derived from it.
 >
-> Unsubie is an open-source Manifest V3 extension that does the clicking for you in the Gmail tab you already have open. It asks for two permissions (activeTab, scripting), makes no network requests of its own, stores nothing, and only runs after you press Start on that page. It works one sender at a time, from the bottom of the list up, and stops if you leave the page.
+> Unsubie is an open-source Manifest V3 extension that does the clicking for you in the Gmail tab you already have open. It asks for two permissions (activeTab, scripting), makes no network requests of its own, stores nothing, and only acts on the senders you tick and confirm. It works one sender at a time, checks each address against Gmail's dialog, and stops if you leave the page.
 >
 > Site: https://unsubie.tahmid.space · Source: https://github.com/tahmidbintaslim/unsubie · Store: <store-url>
 >
@@ -33,7 +33,7 @@ Post only after the store listing is live and the real-Gmail checklist in the RE
 - **Tagline:** Bulk unsubscribe from Gmail with zero inbox access
 - **Topics:** Productivity, Privacy, Chrome Extensions, Open Source
 - **Thumbnail:** animated mark: the minus badge pops onto the envelope (from `brand/mark.svg`)
-- **Gallery:** the three store screenshots + the demo GIF
+- **Gallery:** new store screenshots + a new demo recording (the current ones show the old all-sender version)
 - **Maker comment:** why (inbox-access tools), how (local clicks on Gmail's own page), the promise (the free core stays zero-access; any future paid AI tier is opt-in and still local).
 
 ## Reddit

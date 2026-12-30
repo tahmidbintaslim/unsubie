@@ -59,11 +59,19 @@ describe("privacy", () => {
       /EventSource/,
       /sendBeacon/,
       /chrome\.storage/,
-      /localStorage|sessionStorage|indexedDB/,
+      // The popup keeps one thing, the senders you left, so you can get one back (next test).
+      file === "popup.js" ? /sessionStorage|indexedDB/ : /localStorage|sessionStorage|indexedDB/,
       /\beval\s*\(|new Function/,
-      /https?:\/\//,
     ]) {
       expect(source, `${file} matches ${pattern}`).not.toMatch(pattern);
     }
+  });
+  it("keeps only the senders you left, and Clear list removes all of it", () => {
+    const source = read("popup.js");
+    expect(source.match(/localStorage/g)).toHaveLength(4); // the comment, get, set and remove in `store`
+    const keys = [...source.matchAll(/store\.[gs]et\("(\w+)"/g)].map((match) => match[1]);
+    expect([...new Set(keys)].sort()).toEqual(["left", "pending"]);
+    const clear = source.slice(source.indexOf('el("clearBtn")'));
+    for (const key of ["left", "pending"]) expect(clear).toContain(`store.set("${key}", null)`);
   });
 });

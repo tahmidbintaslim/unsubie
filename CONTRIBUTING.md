@@ -4,7 +4,7 @@ Thanks for taking the time to help. This extension is a prototype, so small, foc
 
 ## Before you start
 
-- Read [Known limitations](README.md#known-limitations) and [Status and roadmap](README.md#status-and-roadmap). Open an issue first for anything larger than a small fix.
+- Read the release status in the [README](README.md). Open an issue first for anything larger than a small fix.
 - Keep the extension's surface as it is: no new permissions, network calls or storage without a clear reason in the pull request.
 - For a security problem, do not open an issue. Follow [SECURITY.md](SECURITY.md).
 
@@ -25,11 +25,11 @@ Load the folder with **Load unpacked** on `chrome://extensions`. After changing 
 CI runs `npm ci` and `npm test` on Node 22 and 24 for every push and pull request to `main`, plus CodeQL. Run the tests before you open a pull request:
 
 ```bash
-npm test        # Vitest + jsdom against test/fixtures/
-npm run demo    # optional: watch the loop on http://localhost:8000/demo/
+npm test        # Vitest + jsdom against hand-written Gmail markup
+npm run demo    # optional: build the site and serve it on http://127.0.0.1:4173 (needs npm ci --prefix web)
 ```
 
-The tests use a hand-written stand-in for Gmail's page, so they do not prove the extension works on real Gmail. If you can, also work through the [manual checklist](README.md#manual-test-on-real-gmail) on a test account.
+The tests use a hand-written stand-in for Gmail's page, so they do not prove the extension works on real Gmail. If you can, also work through the [release checklist](docs/release-checklist.md) on a test account.
 
 ## Pull requests
 

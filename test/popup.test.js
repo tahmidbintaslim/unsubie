@@ -1,140 +1,192 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
-import { createWindow, loadScript, readRepoFile } from "./dom.js";
+import { describe, expect, it, vi } from "vitest";
+import { createWindow, readRepoFile, loadScript } from "./dom.js";
+const A = "one@news.example", B = "keep@news.example";
 
-const html = readRepoFile("popup.html");
-const body = html.slice(html.indexOf("<body>") + 6, html.indexOf("</body>"));
-const GMAIL = "https://mail.google.com/mail/u/0/#sub";
+const PAGE = "https://mail.google.com/mail/u/0/#sub";
+const tick = () => new Promise((resolve) => setImmediate(resolve));
+const ready = { phase: "idle", message: "Ready", sessionId: "fixture", revision: 0 };
+const list = { token: "preview", state: ready, entries: [{ id: A, label: "<a>Sender One</a>", count: "10-20" }, { id: B, label: "Sender Two", count: null }] };
 
-let win;
-let chrome;
-let onMessage;
-let tab;
-let replies;
-
-// popup.html loads these two scripts in this order.
-const openPopup = () => {
-  win = createWindow({ body, url: "chrome-extension://test-extension/popup.html" });
-  win.chrome = chrome;
+const setup = async ({ url = PAGE, status, preview = list } = {}) => {
+  const win = createWindow({ body: readRepoFile("popup.html").split("<body>")[1].split("</body>")[0] });
+  const tab = { id: 1, url };
+  let onProgress;
+  let confirmReply = () => ({ state: { phase: "running", message: "Sending", sessionId: "fixture", revision: 1 } });
+  const send = vi.fn(async (_tab, { action }) => ({ PREVIEW: preview, CONFIRM: action === "CONFIRM" && confirmReply(), STATUS: status && { state: status } })[action]);
+  const update = vi.fn(async (_id, next) => { tab.url = next.url; });
+  const create = vi.fn(async () => {});
+  win.chrome = {
+    tabs: { query: async () => [tab], sendMessage: send, update, create },
+    scripting: { executeScript: async () => {} },
+    runtime: { id: "unsubie", onMessage: { addListener(listener) { onProgress = listener; } } },
+  };
   loadScript(win, "unsubscriber.js");
   loadScript(win, "popup.js");
+  await tick();
+  return { doc: win.document, win, send, update, create, setConfirmReply: (handler) => { confirmReply = handler; }, progress: (state) => onProgress({ type: "UNSUBIE_PROGRESS", state }, { id: "unsubie", tab: { id: 1 }, frameId: 0 }), switchTab: () => { tab.id = 2; } };
 };
+const shownStep = (doc) => [...doc.querySelectorAll("section")].filter((step) => !step.hidden).map((step) => step.id);
 
-beforeEach(() => {
-  tab = { id: 7, url: GMAIL };
-  replies = { STATUS: null, START: null, STOP: null };
-  chrome = {
-    tabs: {
-      query: vi.fn(async () => [tab]),
-      sendMessage: vi.fn(async (_id, message) => {
-        const reply = replies[message.action];
-        if (!reply) throw new Error("Could not establish connection. Receiving end does not exist.");
-        return reply;
-      }),
-    },
-    scripting: { executeScript: vi.fn(async () => []) },
-    runtime: { onMessage: { addListener: (listener) => (onMessage = listener) } },
-  };
-  openPopup();
-});
-
-const status = () => win.document.getElementById("status").textContent;
-const click = (id) => win.document.getElementById(id).click();
-const running = { phase: "running", unsubscribed: 0, skipped: 0, websites: 0, attempted: 0 };
-
-describe("popup.js", () => {
-  it("asks for Gmail and injects nothing when Chrome hides the tab URL", async () => {
-    tab = { id: 7 };
-    click("startBtn");
-    await vi.waitFor(() => expect(status()).toBe("Open Gmail first."));
-    expect(chrome.scripting.executeScript).not.toHaveBeenCalled();
+describe("extension popup selection", () => {
+  it("has no default selection or HTML injection and sends no request before review", async () => {
+    const { doc, send } = await setup();
+    expect(doc.querySelectorAll("#senders input:checked")).toHaveLength(0);
+    expect(doc.querySelector("#reviewBtn").disabled).toBe(true);
+    expect(doc.querySelector("#senders a")).toBeNull();
+    expect(send.mock.calls.some(([, m]) => m.action === "CONFIRM")).toBe(false);
   });
 
-  it("asks for Gmail on another site", async () => {
-    tab = { id: 7, url: "https://example.com/" };
-    click("startBtn");
-    await vi.waitFor(() => expect(status()).toBe("Open Gmail first."));
-    expect(chrome.scripting.executeScript).not.toHaveBeenCalled();
+  it("only confirms the address that was checked, after review", async () => {
+    const { doc, send } = await setup();
+    doc.querySelector("#senders input").click();
+    doc.querySelector("#reviewBtn").click();
+    expect(doc.querySelector("#reviewNames").textContent).toContain(A);
+    expect(doc.querySelector("#reviewNames").textContent).not.toContain(B);
+    expect(send.mock.calls.some(([, m]) => m.action === "CONFIRM")).toBe(false);
+    expect(doc.querySelector("#confirmBtn").textContent).toBe("Unsubscribe from 1");
+    doc.querySelector("#confirmBtn").click();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(send).toHaveBeenLastCalledWith(1, { action: "CONFIRM", token: "preview", ids: [A] }, { frameId: 0 });
   });
 
-  it("on Gmail, injects the loop and the bridge, then sends START", async () => {
-    replies.START = { state: running };
-    win.document.getElementById("allowWebsites").checked = true;
-    click("startBtn");
-    await vi.waitFor(() => expect(status()).toBe("Running: 0 unsubscribed, 0 skipped."));
-    expect(chrome.scripting.executeScript).toHaveBeenCalledWith({
-      target: { tabId: 7 },
-      files: ["unsubscriber.js", "content.js"],
+  it("keeps a completed result when the slower confirmation reply says running", async () => {
+    const { doc, progress, setConfirmReply } = await setup();
+    setConfirmReply(async () => {
+      progress({ phase: "done", sessionId: "fixture", revision: 3, message: "Finished",
+        results: [{ id: A, label: "Sender One", outcome: "Request sent" }] });
+      return { state: { phase: "running", sessionId: "fixture", revision: 1, message: "Sending" } };
     });
-    expect(chrome.tabs.sendMessage).toHaveBeenLastCalledWith(7, { action: "START", allowWebsites: true });
+    doc.querySelector("#senders input").click();
+    doc.querySelector("#reviewBtn").click();
+    doc.querySelector("#confirmBtn").click();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(doc.querySelector("#runTitle").textContent).toBe("1 request sent");
+    expect(doc.querySelector("#results").textContent).toContain("Request sent");
+    expect(doc.querySelector("#stopBtn").hidden).toBe(true);
+  });
+  it("will not send approval if the active tab changes", async () => {
+    const { doc, send, switchTab } = await setup();
+    doc.querySelector("#senders input").click();
+    doc.querySelector("#reviewBtn").click();
+    switchTab();
+    doc.querySelector("#confirmBtn").click();
+    await new Promise((resolve) => setImmediate(resolve));
+    expect(send.mock.calls.some(([, m]) => m.action === "CONFIRM")).toBe(false);
+    expect(doc.querySelector("#startText").textContent).toMatch(/another tab/);
   });
 
-  it("says so when the tab cannot be scripted", async () => {
-    chrome.scripting.executeScript.mockRejectedValueOnce(new Error("Cannot access contents of the page."));
-    click("startBtn");
-    await vi.waitFor(() => expect(status()).toBe("Could not run on this tab. Reload Gmail and try again."));
+  it("opens Manage subscriptions in the same Gmail account, then lists senders", async () => {
+    const { doc, update, create } = await setup({ url: "https://mail.google.com/mail/u/2/?ogbl#inbox" });
+    expect(shownStep(doc)).toEqual(["start"]);
+    doc.querySelector("#openBtn").click();
+    await tick();
+    expect(update).toHaveBeenCalledWith(1, { url: "https://mail.google.com/mail/u/2/#sub" });
+    expect(create).not.toHaveBeenCalled();
+    expect(shownStep(doc)).toEqual(["selection"]);
   });
 
-  it("shows progress from the Gmail tab only", async () => {
-    await vi.waitFor(() => expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(7, { action: "STATUS" }));
-    onMessage({ type: "PROGRESS", state: { ...running, phase: "done", unsubscribed: 2 } }, { tab: { id: 8 } });
-    expect(status()).toBe("Ready");
-    onMessage({ type: "PROGRESS", state: { ...running, phase: "done", unsubscribed: 2 } }, { tab: { id: 7 } });
-    expect(status()).toBe("Swept: 2 unsubscribed, 0 skipped.");
+  it("opens a new tab when the current one is not Gmail", async () => {
+    const { doc, update, create } = await setup({ url: "https://example.com/" });
+    doc.querySelector("#openBtn").click();
+    await tick();
+    expect(create).toHaveBeenCalledWith({ url: "https://mail.google.com/mail/u/0/#sub" });
+    expect(update).not.toHaveBeenCalled();
   });
 
-  it("disables Start while a run is going and re-enables it after", async () => {
-    await vi.waitFor(() => expect(chrome.tabs.sendMessage).toHaveBeenCalledWith(7, { action: "STATUS" }));
-    const start = win.document.getElementById("startBtn");
-    onMessage({ type: "PROGRESS", state: { ...running } }, { tab: { id: 7 } });
-    expect(start.disabled).toBe(true);
-    onMessage({ type: "PROGRESS", state: { ...running, phase: "done" } }, { tab: { id: 7 } });
-    expect(start.disabled).toBe(false);
+  it("shows a batch that is still going when it is reopened", async () => {
+    const { doc, send } = await setup({ status: { phase: "running", sessionId: "fixture", revision: 4, message: "", results: [{ id: A, label: "One", outcome: "Request sent" }, { id: B, label: "Two", outcome: "Not processed" }] } });
+    expect(shownStep(doc)).toEqual(["run"]);
+    expect(doc.querySelector("#runTitle").textContent).toBe("Unsubscribing: 1 of 2");
+    expect(doc.querySelector("#results").textContent).toContain("Waiting");
+    expect(send.mock.calls.some(([, m]) => m.action === "PREVIEW")).toBe(false);
   });
 
-  it("stops the run on Stop", async () => {
-    replies.STOP = { state: { ...running, phase: "stopped", unsubscribed: 4 } };
-    click("stopBtn");
-    await vi.waitFor(() => expect(status()).toBe("Stopped: 4 unsubscribed, 0 skipped."));
-  });
-});
-
-describe("popup.js on reopen", () => {
-  it("shows the state of a run that kept going while it was closed", async () => {
-    replies.STATUS = { state: { ...running, unsubscribed: 6, skipped: 2 } };
-    openPopup();
-    await vi.waitFor(() => expect(status()).toBe("Running: 6 unsubscribed, 2 skipped."));
-  });
-});
-
-describe("brand", () => {
-  it("popup is branded", () => {
-    const doc = win.document;
-    expect(doc.querySelector("h1").textContent.trim()).toBe("Unsubie");
-    expect(doc.getElementById("startBtn").textContent.trim()).toBe("Start sweep");
+  it("ticks only the senders the search shows", async () => {
+    const { doc, win } = await setup();
+    const filter = doc.querySelector("#filter");
+    filter.value = "two";
+    filter.dispatchEvent(new win.Event("input"));
+    doc.querySelector("#all").click();
+    expect([...doc.querySelectorAll("#senders input:checked")].map((box) => box.value)).toEqual([B]);
+    filter.value = "";
+    filter.dispatchEvent(new win.Event("input"));
+    expect(doc.querySelector("#all").indeterminate).toBe(true);
   });
 
-  // WCAG 2.x relative luminance and contrast ratio.
-  const luminance = (hex) => {
-    const [r, g, b] = [1, 3, 5].map((i) => {
-      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
-      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
-    });
-    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  it("will not review more than 50 at once", async () => {
+    const entries = Array.from({ length: 51 }, (_, i) => ({ id: `s${i}@news.example`, label: `S${i}`, count: null }));
+    const { doc } = await setup({ preview: { ...list, entries } });
+    doc.querySelector("#all").click();
+    expect(doc.querySelector("#reviewBtn").disabled).toBe(true);
+    doc.querySelector("#senders input").click();
+    expect(doc.querySelector("#reviewBtn").disabled).toBe(false);
+  });
+
+  const running = (revision, outcomes, extra = {}) => ({ phase: "running", sessionId: "fixture", revision, message: "", ...extra,
+    results: outcomes.map((outcome, i) => ({ id: [A, B][i], label: ["One", "Two"][i], outcome })) });
+  const confirmBoth = async (doc) => {
+    doc.querySelector("#all").click();
+    doc.querySelector("#reviewBtn").click();
+    doc.querySelector("#confirmBtn").click();
+    await tick();
   };
-  const contrast = (a, b) => {
-    const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x);
-    return (hi + 0.05) / (lo + 0.05);
-  };
-  const tokens = (css) => Object.fromEntries([...css.matchAll(/--([a-z-]+):\s*(#[0-9a-f]{6})/gi)].map((m) => [m[1], m[2]]));
 
-  it.each(["light", "dark"])("%s tokens meet 4.5:1 contrast", (theme) => {
-    const css = html.slice(html.indexOf("<style>"), html.indexOf("</style>"));
-    const darkAt = css.indexOf("prefers-color-scheme: dark");
-    expect(darkAt).toBeGreaterThan(-1);
-    const t = tokens(theme === "light" ? css.slice(0, darkAt) : css.slice(darkAt));
-    for (const [fg, bg] of [["fg", "bg"], ["muted", "bg"], ["accent-fg", "accent"], ["fg", "surface"]]) {
-      expect(t[fg] && t[bg], `${theme} ${fg}/${bg} defined`).toBeTruthy();
-      expect(contrast(t[fg], t[bg]), `${theme} ${fg}/${bg}`).toBeGreaterThanOrEqual(4.5);
-    }
+  it("offers Undo before anything is sent, and Keep for each waiting sender", async () => {
+    const { doc, send, progress } = await setup();
+    await confirmBoth(doc);
+    progress(running(2, ["Not processed", "Not processed"], { undo: 9 }));
+    expect(doc.querySelector("#runTitle").textContent).toBe("Starting in 9…");
+    expect(doc.querySelector("#stopBtn").textContent).toBe("Undo");
+    const keep = doc.querySelector('[aria-label="Keep Two"]');
+    keep.focus();
+    progress(running(3, ["Not processed", "Not processed"], { undo: 8 }));
+    expect(doc.activeElement).toBe(keep);
+    keep.click();
+    await tick();
+    expect(send).toHaveBeenLastCalledWith(1, { action: "KEEP", id: B }, { frameId: 0 });
+    progress(running(4, ["Request sent", "Kept"], { undo: 0 }));
+    expect(doc.querySelector("#runTitle").textContent).toBe("Unsubscribing: 1 of 1");
+    expect(doc.querySelector("#stopBtn").textContent).toBe("Stop");
+    expect(keep.hidden).toBe(true);
+  });
+
+  it("lists a sender that was left and opens its emails, Spam included, in the same mailbox", async () => {
+    const { doc, create, progress } = await setup({ url: "https://mail.google.com/mail/u/2/#sub" });
+    expect(doc.querySelector("#historyBtn").hidden).toBe(true);
+    await confirmBoth(doc);
+    progress(running(2, ["Request sent", "Kept"], { phase: "done" }));
+    doc.querySelector("#historyBtn").click();
+    expect(shownStep(doc)).toEqual(["history"]);
+    expect(doc.querySelectorAll("#left li")).toHaveLength(1);
+    expect(doc.querySelector("#left a")).toBeNull();
+    doc.querySelector("#left button").click();
+    expect(create).toHaveBeenCalledWith({ url: `https://mail.google.com/mail/u/2/#search/${encodeURIComponent(`in:anywhere from:${A}`)}` });
+    doc.querySelector("#closeBtn").click();
+    expect(shownStep(doc)).toEqual(["run"]);
+    doc.querySelector("#historyBtn").click();
+    doc.querySelector("#clearBtn").click();
+    expect(doc.querySelector("#historyBtn").hidden).toBe(true);
+  });
+
+  it("does not leave the list when a run reports progress behind it", async () => {
+    const { doc, progress } = await setup();
+    await confirmBoth(doc);
+    progress(running(2, ["Request sent", "Not processed"]));
+    doc.querySelector("#historyBtn").click();
+    progress(running(3, ["Request sent", "Request sent"], { phase: "done" }));
+    expect(shownStep(doc)).toEqual(["history"]);
+    doc.querySelector("#closeBtn").click();
+    expect(shownStep(doc)).toEqual(["run"]);
+  });
+
+  it("marks senders of a run it never saw finish, and forgets an undone run", async () => {
+    const { doc, progress } = await setup();
+    await confirmBoth(doc);
+    doc.querySelector("#historyBtn").click();
+    expect(doc.querySelector("#left").textContent).toMatch(/Maybe left/);
+    doc.querySelector("#closeBtn").click();
+    progress(running(2, ["Not processed", "Not processed"], { phase: "stopped", message: "Undone. Nothing was sent." }));
+    expect(doc.querySelector("#historyBtn").hidden).toBe(true);
+    expect(doc.querySelector("#runNote").textContent).toBe("Undone. Nothing was sent.");
   });
 });

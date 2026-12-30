@@ -1,339 +1,241 @@
-import { beforeEach, describe, expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { createWindow, loadScript } from "./dom.js";
-import { mountGmail as mount } from "./fake-gmail.js";
+import { A, B, C, fixture, row } from "./selection-fixture.js";
 
-let win;
-let api;
-beforeEach(() => {
-  win = createWindow();
-  loadScript(win, "unsubscriber.js");
-  api = win.GmailUnsubscriber;
-});
+const POLL = 100; // The wait between looks for Gmail's dialog.
+const tick = () => new Promise((resolve) => setImmediate(resolve));
 
-const mountGmail = (options) => mount(win, options);
-
-// One macrotask per wait keeps the tests fast while still letting the
-// page's own events (hashchange) fire between steps.
-const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
-const run = (options = {}) => api.createRun({ sleep: tick, ...options });
-
-const SHOP = "news@shop.example";
-const APP = "updates@app.example";
-const CLUB = "hello@club.example";
-const TRAVEL = "offers@travel.example";
-const BLOG = "letters@blog.example";
-const ALL = [SHOP, APP, CLUB, TRAVEL, BLOG];
-
-let gmail;
-
-const emailsOf = (entries) => entries.map((entry) => entry.email);
-
-describe("one-click senders", () => {
-  it("unsubscribes every sender, bottom row first", async () => {
-    gmail = mountGmail();
-    const state = await run().done;
-
-    expect(state).toEqual({ phase: "done", unsubscribed: 5, skipped: 0, websites: 0, attempted: 5 });
-    expect(gmail.rows()).toEqual([]);
-    expect(emailsOf(gmail.clicks("row"))).toEqual([...ALL].reverse());
-    expect(gmail.clicks("Unsubscribe")).toHaveLength(5);
-    expect(gmail.clicks("Cancel")).toHaveLength(0);
+describe("selected-sender unsubscribe", () => {
+  it("uses distinct addresses even when senders have the same name", async () => {
+    const { start, log } = fixture();
+    const state = await start([B]).done;
+    expect(log).toEqual([["row", B], ["confirm", B]]);
+    expect(state.results.map(({ outcome }) => outcome)).toEqual(["Request sent"]);
   });
 
-  it("never clicks the Unsubscribe button of a view Gmail keeps hidden", async () => {
-    gmail = mountGmail();
-    await run().done;
-    expect(gmail.clicks("message-view")).toEqual([]);
+  it("never follows a website option", async () => {
+    const { start, log } = fixture({ manual: true });
+    const { results } = await start([A]).done;
+    expect(log).toEqual([["row", A], ["cancel", A]]);
+    expect(results[0].outcome).toBe("Needs manual action");
   });
 
-  it("finds a dialog that has no ARIA role from its Cancel button", async () => {
-    gmail = mountGmail({ kinds: { [BLOG]: "no-role" } });
-    const state = await run().done;
-
-    expect(state.unsubscribed).toBe(5);
-    expect(gmail.clicks("Unsubscribe")[0].email).toBe(BLOG);
+  it.each([{ wrongAddress: B }, { omitAddress: true }, { double: true }, { delay: true }])("stops on an unverified confirmation: %j", async (options) => {
+    const { start, log } = fixture(options);
+    const state = await start([A, C]).done;
+    expect(log).toEqual([["row", A]]);
+    expect(state.phase).toBe("stopped");
+    expect(state.results.every(({ outcome }) => outcome === "Not processed")).toBe(true);
   });
 
-  it("finds a sender whose name contains the word cancel", async () => {
-    gmail = mountGmail();
-    const row = gmail.doc.querySelector('[aria-label="Unsubscribe from Example Shop"]').parentElement;
-    row.querySelector(".sender-name").textContent = "Cancel Culture Weekly";
-    const state = await run().done;
-
-    expect(state).toEqual({ phase: "done", unsubscribed: 5, skipped: 0, websites: 0, attempted: 5 });
-    expect(gmail.rows()).toEqual([]);
+  it("stops before a click if an unrelated dialog is already open", async () => {
+    const { api, doc, win, open, log } = fixture();
+    const { ref, entries } = api.preview(doc);
+    open(B);
+    const result = await api.runSelection({ doc, location: win.location, ref, entries }).done;
+    expect(result.phase).toBe("stopped");
+    expect(log).toEqual([]);
   });
 
-  it("reports progress after each sender", async () => {
-    gmail = mountGmail();
+  it("stops on an account switch while waiting for a dialog", async () => {
+    const { win, open, start, log } = fixture({ delay: true });
+    const result = await start([A, C], { sleep: async (ms) => {
+      if (ms !== POLL) return;
+      win.history.replaceState({}, "", "/mail/u/1/#sub");
+      open(A);
+    } }).done;
+    expect(result.phase).toBe("stopped");
+    expect(log).toEqual([["row", A]]);
+  });
+
+  it("stops if the visible account changes in place", async () => {
+    const { doc, start, open, log } = fixture({ delay: true });
+    const result = await start([A], { sleep: async (ms) => {
+      if (ms !== POLL) return;
+      doc.querySelector("a").setAttribute("aria-label", "Google Account: other@example.com");
+      open(A);
+    } }).done;
+    expect(result.phase).toBe("stopped");
+    expect(log).toEqual([["row", A]]);
+  });
+
+  it("does not click a late confirmation after Stop", async () => {
+    const { start, open, log } = fixture({ delay: true });
+    let resume;
+    const run = start([A, B], { sleep: (ms) => ms === POLL ? new Promise((resolve) => { resume = resolve; }) : undefined });
+    await tick();
+    run.stop();
+    open(A);
+    resume();
+    await run.done;
+    expect(log).toEqual([["row", A]]);
+  });
+
+  it("clicks nothing when stopped before the first row", async () => {
+    const { start, log } = fixture();
+    const run = start([A, B]);
+    run.stop();
+    expect((await run.done).phase).toBe("stopped");
+    expect(log).toEqual([]);
+  });
+
+  it("waits before the first request, and Undo in that time sends nothing", async () => {
+    const { start, log } = fixture();
     const seen = [];
-    await run({ onProgress: (state) => seen.push(state) }).done;
+    const run = start([A, B], { undoSeconds: 3, sleep: async () => {}, onProgress: ({ undo }) => { seen.push(undo); if (undo === 2) run.stop(); } });
+    const state = await run.done;
+    expect(seen.slice(0, 2)).toEqual([3, 2]);
+    expect(log).toEqual([]);
+    expect(state).toMatchObject({ phase: "stopped", undo: 0, message: "Undone. Nothing was sent." });
+  });
 
-    expect(seen[0]).toMatchObject({ phase: "running", unsubscribed: 0 });
-    expect(seen.map((state) => state.unsubscribed)).toEqual([0, 1, 2, 3, 4, 5, 5]);
-    expect(seen.at(-1).phase).toBe("done");
+  it("starts by itself when the undo time runs out", async () => {
+    const { start, log } = fixture();
+    await start([A], { undoSeconds: 3 }).done;
+    expect(log).toEqual([["row", A], ["confirm", A]]);
+  });
+
+  it("keeps a sender the user changed their mind about, and goes on with the rest", async () => {
+    const { start, log } = fixture();
+    const run = start([A, B, C]);
+    run.keep(B);
+    const state = await run.done;
+    expect(log.map(([, id]) => id)).toEqual([A, A, C, C]);
+    expect(state.phase).toBe("done");
+    expect(state.results[1].outcome).toBe("Kept");
+  });
+
+  it("cancels Gmail's box when the sender is kept while the box is opening", async () => {
+    const { start, open, log } = fixture({ delay: true });
+    const run = start([A], { sleep: async (ms) => { if (ms === POLL && !log.some(([what]) => what === "cancel")) { run.keep(A); open(A); } } });
+    const state = await run.done;
+    expect(log).toEqual([["row", A], ["cancel", A]]);
+    expect(state).toMatchObject({ phase: "done", results: [{ outcome: "Kept" }] });
+  });
+
+  it("cannot keep a sender whose request was already sent", async () => {
+    const { start } = fixture();
+    const run = start([A]);
+    await run.done;
+    run.keep(A);
+    expect(run.getState().results[0].outcome).toBe("Request sent");
+  });
+
+  it("does not start the next sender after Stop", async () => {
+    const { start, log } = fixture();
+    const run = start([A, B], { sleep: async (ms) => { if (ms === 600) run.stop(); } });
+    await run.done;
+    expect(log).toEqual([["row", A], ["confirm", A]]);
+  });
+
+  it("ignores ambiguous rows and unsupported pages", () => {
+    const { api, doc, win } = fixture();
+    doc.querySelector('[role="list"]').insertAdjacentHTML("beforeend", row("Same News", B));
+    expect(api.preview(doc).entries.map(({ id }) => id)).toEqual([A, C]);
+    win.location.hash = "#sub/message-id";
+    expect(api.preview(doc).entries).toBeUndefined();
   });
 });
 
-describe("website-only senders", () => {
-  it("clicks Cancel, skips the sender and opens each row once", async () => {
-    gmail = mountGmail({ kinds: { [CLUB]: "website-only", [TRAVEL]: "website-only" } });
-    const state = await run().done;
-
-    expect(state).toEqual({ phase: "done", unsubscribed: 3, skipped: 2, websites: 0, attempted: 5 });
-    expect(gmail.rows()).toEqual([CLUB, TRAVEL]);
-    expect(emailsOf(gmail.clicks("row")).sort()).toEqual([...ALL].sort());
-    expect(emailsOf(gmail.clicks("Cancel"))).toEqual([TRAVEL, CLUB]);
-    expect(gmail.clicks("Go to website")).toEqual([]);
-    expect(gmail.dialogOpen()).toBe(false);
-  });
-
-  it("opens Go to website only when allowed, and no more than the tab cap", async () => {
-    gmail = mountGmail({
-      kinds: { [APP]: "website-only", [CLUB]: "website-only", [TRAVEL]: "website-only" },
-    });
-    const state = await run({ allowWebsites: true, limits: { maxWebsiteTabs: 2 } }).done;
-
-    expect(state).toEqual({ phase: "done", unsubscribed: 2, skipped: 1, websites: 2, attempted: 5 });
-    expect(emailsOf(gmail.clicks("Go to website"))).toEqual([TRAVEL, CLUB]);
-    // The dialog stays open after Go to website, so the run closes it.
-    expect(emailsOf(gmail.clicks("Cancel"))).toEqual([TRAVEL, CLUB, APP]);
-    expect(gmail.dialogOpen()).toBe(false);
-  });
-
-  it("does not reopen senders when Gmail re-renders the list", async () => {
-    gmail = mountGmail({ kinds: Object.fromEntries(ALL.map((email) => [email, "website-only"])), rerender: true });
-    const state = await run().done;
-
-    expect(state).toEqual({ phase: "done", unsubscribed: 0, skipped: 5, websites: 0, attempted: 5 });
-    expect(emailsOf(gmail.clicks("row")).sort()).toEqual([...ALL].sort());
-  });
-
-  it("skips a sender whose button opens no dialog", async () => {
-    gmail = mountGmail({ kinds: { [BLOG]: "none" } });
-    const state = await run().done;
-
-    expect(state).toMatchObject({ phase: "done", unsubscribed: 4, skipped: 1 });
-    expect(gmail.rows()).toEqual([BLOG]);
-  });
-});
-
-describe("empty list", () => {
-  it("finishes at once without clicking anything", async () => {
-    gmail = mountGmail();
-    gmail.emptyList();
-    const state = await run().done;
-
-    expect(state).toEqual({ phase: "done", unsubscribed: 0, skipped: 0, websites: 0, attempted: 0 });
-    expect(gmail.log).toEqual([]);
-  });
-});
-
-describe("iteration cap", () => {
-  it("stops after maxRows senders and a second run continues from there", async () => {
-    gmail = mountGmail();
-    const first = run({ limits: { maxRows: 2 } });
-    expect(await first.done).toEqual({ phase: "limit", unsubscribed: 2, skipped: 0, websites: 0, attempted: 2 });
-    expect(gmail.rows()).toEqual([SHOP, APP, CLUB]);
-
-    const second = await run({ limits: { maxRows: 2 }, seen: first.seen }).done;
-    expect(second).toMatchObject({ phase: "limit", unsubscribed: 2 });
-    const third = await run({ seen: first.seen }).done;
-    expect(third).toMatchObject({ phase: "done", unsubscribed: 1 });
-    expect(gmail.rows()).toEqual([]);
-  });
-
-  it("ends a run that can never tell rows apart", async () => {
-    gmail = mountGmail({
-      kinds: Object.fromEntries(ALL.map((email) => [email, "website-only"])),
-      churn: true,
-    });
-    const state = await run({ allowWebsites: true, limits: { maxRows: 12, maxWebsiteTabs: 3 } }).done;
-
-    expect(state).toEqual({ phase: "limit", unsubscribed: 0, skipped: 9, websites: 3, attempted: 12 });
-    expect(gmail.clicks("row")).toHaveLength(12);
-    expect(gmail.clicks("Go to website")).toHaveLength(3);
-  });
-});
-
-describe("page scope and stopping", () => {
-  it("stops when Gmail leaves the subscriptions view", async () => {
-    gmail = mountGmail({
-      onConfirm: ({ confirmed, win }) => {
-        if (confirmed !== 2) return;
-        win.location.hash = "#inbox/FMfcgzExample";
-        gmail.showMessageView();
-      },
-    });
-    const state = await run().done;
-
-    expect(state).toMatchObject({ phase: "left-page", unsubscribed: 2 });
-    expect(gmail.rows()).toEqual([SHOP, APP, CLUB]);
-    expect(gmail.clicks("message-view")).toEqual([]);
-  });
-
-  it("stops when Gmail opens a sender's messages under #sub_m", async () => {
-    gmail = mountGmail({
-      onConfirm: ({ confirmed, win }) => {
-        if (confirmed === 1) win.location.hash = "#sub_m/sender-example";
-      },
-    });
-    const state = await run().done;
-
-    expect(state).toMatchObject({ phase: "left-page", unsubscribed: 1, attempted: 1 });
-    expect(gmail.rows()).toHaveLength(4);
-  });
-
-  it("does not start a pass off the subscriptions view", async () => {
-    gmail = mountGmail();
-    gmail.win.location.hash = "#inbox";
-    const state = await run().done;
-
-    expect(state.phase).toBe("left-page");
-    expect(gmail.log).toEqual([]);
-  });
-
-  it("stop() ends the run after the current sender", async () => {
-    let handle;
-    gmail = mountGmail({ onConfirm: () => handle.stop() });
-    handle = run();
-    const state = await handle.done;
-
-    expect(state).toMatchObject({ phase: "stopped", unsubscribed: 1, attempted: 1 });
-    expect(gmail.rows()).toHaveLength(4);
-  });
-
-  it("stops when a dialog will not close after Unsubscribe", async () => {
-    gmail = mountGmail({ kinds: { [BLOG]: "stuck" } });
-    const state = await run({ timing: { waitSteps: 3 } }).done;
-
-    expect(state).toMatchObject({ phase: "dialog-stuck", unsubscribed: 1, attempted: 1 });
-    expect(gmail.clicks("Cancel")).toEqual([]);
-  });
-
-  it("cancels a dialog it did not open instead of confirming it", async () => {
-    gmail = mountGmail();
-    gmail.doc.querySelector('[aria-label="Unsubscribe from Example Shop"]').click();
-    expect(gmail.dialogOpen()).toBe(true);
-    gmail.log.length = 0;
-
-    const state = await run().done;
-    expect(gmail.log[0]).toEqual({ click: "Cancel", email: SHOP });
-    expect(state).toMatchObject({ phase: "done", unsubscribed: 5 });
-  });
-
-  it("cancels a dialog that opens after the run stopped waiting for it", async () => {
-    gmail = mountGmail({ kinds: { [BLOG]: "late" } });
-    // Gmail shows the dialog only once the run has given up on it and moved on.
-    const sleep = async (ms) => {
-      await tick();
-      if (ms === api.TIMING.settleMs) gmail.openLate();
+// Guessed Gmail shapes. The live table and dialog below were seen on a real inbox.
+describe("other shapes of the page", () => {
+  const plainRow = (name, id = "", count = "") => `<li><a href="#sub_m/x"><span>${name}</span><span>${id}</span><span>${count}</span><button>Unsubscribe</button></a></li>`;
+  const page = (rows, dialog, { path = "?tab=rm&ogbl", lang = "en" } = {}) => {
+    const win = createWindow({ url: `https://mail.google.com/mail/u/0/${path}#sub`, body: `<div role="main"><ul>${rows.join("")}</ul></div>` });
+    const doc = win.document;
+    doc.documentElement.lang = lang;
+    const log = [];
+    doc.querySelectorAll("li button").forEach((button) => button.addEventListener("click", () => {
+      const name = button.closest("li").querySelector("span").textContent;
+      log.push(`row ${name}`);
+      const holder = doc.createElement("div");
+      holder.innerHTML = dialog(name);
+      holder.querySelectorAll("button").forEach((action) => action.addEventListener("click", () => { log.push(action.textContent); holder.remove(); }));
+      holder.addEventListener("keydown", (event) => { if (event.key === "Escape") { log.push("Escape"); holder.remove(); } });
+      doc.body.append(holder);
+    }));
+    doc.addEventListener("click", (event) => { if (!event.defaultPrevented && event.target.closest("a")) log.push("followed the row link"); });
+    loadScript(win, "unsubscriber.js");
+    const api = win.GmailUnsubscriber;
+    const run = (id) => {
+      const { ref, entries } = api.preview(doc);
+      return api.runSelection({ doc, location: win.location, ref, entries: entries.filter((entry) => entry.id === id), sleep: async () => {} }).done;
     };
-    const state = await run({ sleep, timing: { waitSteps: 3 } }).done;
+    return { api, doc, log, run };
+  };
+  const ask = (name) => `<div role="dialog"><h3>Unsubscribe from ${name}?</h3><button>Cancel</button><button>Unsubscribe</button></div>`;
 
-    expect(state).toEqual({ phase: "done", unsubscribed: 4, skipped: 1, websites: 0, attempted: 5 });
-    expect(gmail.rows()).toEqual([BLOG]);
-    expect(emailsOf(gmail.clicks("Cancel"))).toEqual([BLOG]);
-    expect(emailsOf(gmail.clicks("Unsubscribe"))).toEqual([TRAVEL, CLUB, APP, SHOP]);
-    expect(gmail.dialogOpen()).toBe(false);
+  // The shape of the live page on 29 Dec 2026, with invented senders: a table row, an
+  // avatar letter, a zero-size icon button beside the text button, and a count range.
+  it("reads the live Gmail table", () => {
+    const live = (name, id, count) => `<tr role="row" aria-label="Sender details"><td role="gridcell"><span>${name[0]}</span></td><td role="gridcell">${name}</td><td role="gridcell">${id}</td><td role="gridcell">${count} recently</td><td role="gridcell"><div data-email="${id}"><span><button role="button" aria-label="Unsubscribe" hidden></button><div role="tooltip" aria-hidden="true">Unsubscribe</div></span><span><button role="button" aria-label="Unsubscribe"><span>Unsubscribe</span></button><div role="tooltip" aria-hidden="true">Unsubscribe</div></span></div></td></tr>`;
+    const { api, doc } = page([`<table role="grid"><tbody>${live("Shop", A, "20+ emails")}${live("News", B, "10-20 emails")}${live("8 Hours", C, "10 or fewer emails")}</tbody></table>`]);
+    expect(api.preview(doc).entries).toEqual([{ id: A, label: "Shop", count: "20+" }, { id: B, label: "News", count: "10-20" }, { id: C, label: "8 Hours", count: "10 or fewer" }]);
   });
 
-  it("never clicks a Cancel button that is not part of a dialog", async () => {
-    gmail = mountGmail();
-    const stray = gmail.doc.createElement("button");
-    stray.textContent = "Cancel";
-    let strayClicks = 0;
-    stray.addEventListener("click", () => (strayClicks += 1));
-    gmail.doc.querySelector('nav[aria-label="Mail"]').append(stray);
-
-    const state = await run({ timing: { waitSteps: 3 } }).done;
-    expect(state).toEqual({ phase: "done", unsubscribed: 5, skipped: 0, websites: 0, attempted: 5 });
-    expect(strayClicks).toBe(0);
-    expect(gmail.rows()).toEqual([]);
+  // Gmail's confirmation on 29 Dec 2026: an alertdialog that names the sender and address.
+  it("confirms in the live Gmail dialog", async () => {
+    const live = (name) => `<div role="alertdialog" aria-modal="true" aria-labelledby="t"><h2 id="t"><span>Unsubscribe</span></h2><div><div>Do you want to stop getting messages from all mailing lists from ${name} (${name === "Shop" ? A : B})?<a href="#">Learn more</a></div></div><div><div><button data-mdc-dialog-action="cancel"><span></span><span>Cancel</span></button></div><div><button data-mdc-dialog-action="ok"><span></span><span>Unsubscribe</span></button></div></div></div>`;
+    const { run, log } = page([plainRow("Shop", A), plainRow("News", B)], live);
+    expect(await run(A)).toMatchObject({ phase: "done", results: [{ outcome: "Request sent" }] });
+    expect(log).toEqual(["row Shop", "Unsubscribe"]);
   });
 
-  it("keeps its own clicks from following a sender link during the run", async () => {
-    let prevented = null;
-    gmail = mountGmail({
-      onConfirm: ({ confirmed, doc, win }) => {
-        if (confirmed !== 1) return;
-        const event = new win.MouseEvent("click", { bubbles: true, cancelable: true });
-        doc.querySelector('a[href^="#search/from"]').dispatchEvent(event);
-        prevented = event.defaultPrevented;
-      },
-    });
-    await run().done;
-    expect(prevented).toBe(true);
+  it("reads a list opened with Gmail's usual query string, with email counts", () => {
+    const { api, doc } = page([plainRow("Shop", A, "1,204 emails"), plainRow("News", B)], ask);
+    expect(api.preview(doc).entries).toEqual([{ id: A, label: "Shop", count: "1,204" }, { id: B, label: "News", count: null }]);
   });
 
-  it("keeps a new run's link guard when a stopped run winds down", async () => {
-    let prevented = null;
-    gmail = mountGmail({
-      onConfirm: ({ confirmed, doc, win }) => {
-        if (confirmed !== 1) return;
-        const event = new win.MouseEvent("click", { bubbles: true, cancelable: true });
-        doc.querySelector('a[href^="#search/from"]').dispatchEvent(event);
-        prevented = event.defaultPrevented;
-      },
-    });
-    const first = run();
-    first.stop();
-    const second = run();
-    expect(await first.done).toMatchObject({ phase: "stopped", unsubscribed: 0 });
-    expect(await second.done).toMatchObject({ phase: "done", unsubscribed: 5 });
-    expect(prevented).toBe(true);
+  it("presses a button inside the row's link without opening the messages", async () => {
+    const { run, log } = page([plainRow("Shop", A), plainRow("News", B)], ask);
+    expect((await run(B)).results[0].outcome).toBe("Request sent");
+    expect(log).toEqual(["row News", "Unsubscribe"]);
   });
-});
-
-describe("errors", () => {
-  it("ends the run with an error state instead of an unhandled rejection", async () => {
-    gmail = mountGmail();
-    const errors = [];
-    win.console.error = (...args) => errors.push(args);
-    const state = await run({
-      sleep: async () => {
-        throw new Error("boom");
-      },
-    }).done;
-
-    expect(state).toMatchObject({ phase: "error", attempted: 1 });
-    expect(errors).toHaveLength(1);
-  });
-});
-
-describe("isOnSubscriptionsPage", () => {
-  it.each([
-    ["#sub", true],
-    ["#SUB", true],
-    ["#sub/", true],
-    ["#sub?compose=new", true],
-    ["#subscriptions", true],
-    ["#sub_m/sender-example", false],
-    ["#sub/FMfcgzExample", false],
-    ["#subfoo", false],
-    ["#inbox", false],
-    ["#search/from%3Anews%40shop.example", false],
-    ["", false],
-  ])("%s -> %s", (hash, expected) => {
-    expect(api.isOnSubscriptionsPage({ hash })).toBe(expected);
-  });
-});
-
-describe("describeState", () => {
-  const counts = { unsubscribed: 3, skipped: 1, websites: 0, attempted: 4 };
 
   it.each([
-    [undefined, "Ready"],
-    [{ phase: "idle" }, "Ready"],
-    [{ phase: "wrong-page" }, "Open Gmail's Manage subscriptions page first."],
-    [{ phase: "running", ...counts }, "Running: 3 unsubscribed, 1 skipped."],
-    [{ phase: "done", ...counts, websites: 1 }, "Swept: 3 unsubscribed, 1 skipped, 1 website opened."],
-    [{ phase: "stopped", ...counts }, "Stopped: 3 unsubscribed, 1 skipped."],
-    [{ phase: "limit", ...counts }, "Paused after 250 senders: 3 unsubscribed, 1 skipped. Press Start to continue."],
-    [{ phase: "left-page", ...counts }, "Stopped because you left the subscriptions page: 3 unsubscribed, 1 skipped."],
-    [{ phase: "dialog-stuck", ...counts }, "Stopped because a Gmail dialog did not close: 3 unsubscribed, 1 skipped."],
-    [{ phase: "error", ...counts }, "Stopped after an unexpected error: 3 unsubscribed, 1 skipped."],
-  ])("%j", (state, text) => {
-    expect(api.describeState(state)).toBe(text);
+    ["no role", (name) => `<div><div><p>Unsubscribe from ${name}?</p><div><button>Cancel</button><button>Unsubscribe</button></div></div></div>`],
+    ["only Gmail's class", (name) => `<div class="Kj-JD"><p>${name}</p><button>Cancel</button><button>Unsubscribe</button></div>`],
+  ])("finds a dialog with %s", async (_, dialog) => {
+    const { run, log } = page([plainRow("Shop", A), plainRow("News", B)], dialog);
+    expect((await run(A)).phase).toBe("done");
+    expect(log).toEqual(["row Shop", "Unsubscribe"]);
+  });
+
+  it("lists rows that show only a name", async () => {
+    const { run, log } = page([plainRow("Shop"), plainRow("News")], ask);
+    expect((await run("name:Shop")).phase).toBe("done");
+    expect(log).toEqual(["row Shop", "Unsubscribe"]);
+  });
+
+  it("does not take a dialog about a longer or shorter name", async () => {
+    const rows = [plainRow("Shop", A), plainRow("Shop Outlet", B)];
+    for (const [id, other] of [[A, "Shop Outlet"], [A, "Shopping News"], [B, "Shop"]]) {
+      const { run, log } = page(rows, () => ask(other));
+      expect((await run(id)).phase).toBe("stopped");
+      expect(log).toHaveLength(1);
+    }
+  });
+
+  it("still leaves a sender whose name starts another sender's name", async () => {
+    const { run, log } = page([plainRow("Shop", A), plainRow("Shop Outlet", B)], ask);
+    expect((await run(A)).phase).toBe("done");
+    expect((await run(B)).phase).toBe("done");
+    expect(log).toEqual(["row Shop", "Unsubscribe", "row Shop Outlet", "Unsubscribe"]);
+  });
+
+  it("never blocks a sender or opens its website", async () => {
+    const { run, log } = page([plainRow("Shop", A)], (name) => `<div role="dialog"><h3>${name}</h3><button>Go to website</button><button>Block instead</button></div>`);
+    expect((await run(A)).results[0].outcome).toBe("Needs manual action");
+    expect(log).toEqual(["row Shop", "Escape"]);
+  });
+
+  it("skips a row with two addresses", () => {
+    const { api, doc } = page([plainRow("Shop", `${A} ${B}`), plainRow("News", C)], ask);
+    expect(api.preview(doc).entries.map(({ id }) => id)).toEqual([C]);
+  });
+
+  it("says why a list in another language is empty", () => {
+    const { api, doc } = page([], ask, { lang: "bn" });
+    expect(api.preview(doc).message).toMatch(/English/);
   });
 });
