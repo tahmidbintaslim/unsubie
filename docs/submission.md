@@ -2,7 +2,7 @@
 
 > Before submitting, work through the [release checklist](release-checklist.md). The screenshots show the real popup with invented senders.
 
-Checked against each store's published rules on 17 November 2026. The source for each rule is linked so you can recheck before submitting, because stores change their rules.
+Checked against each store's published rules on 17 November 2026; fees and sign-up rules rechecked on 30 December 2026. The source for each rule is linked so you can recheck before submitting, because stores change their rules.
 
 Every store needs you to sign in, accept its developer agreement and press Submit, so these steps are done by hand. The listing copy is in [`store-listing.md`](store-listing.md). Images are in [`store/`](store/).
 
@@ -18,6 +18,9 @@ npm run package
 | Microsoft Edge Add-ons | `dist/unsubie-1.0.0.zip` | free | up to 7 business days | https://partner.microsoft.com/dashboard/microsoftedge |
 | Opera add-ons | `dist/unsubie-1.0.0.zip` | free | manual, often slower | https://addons.opera.com/developer/ |
 | Firefox Add-ons | `dist/unsubie-1.0.0-firefox.zip` | free | automatic, then manual | https://addons.mozilla.org/developers/ |
+| Safari (App Store) | `dist/unsubie-1.0.0.zip` | US$99 a year (Apple Developer Program) | App Review | https://appstoreconnect.apple.com/ |
+
+Brave, Vivaldi and Arc install from the Chrome Web Store, so they need no submission of their own.
 
 ## Before any submission
 
@@ -102,6 +105,17 @@ Policies: https://extensionworkshop.com/documentation/publish/add-on-policies/ (
    - Support email.
    - Screenshots: 1280×800.
    - The privacy policy field takes pasted text, not a URL. It's optional because nothing leaves the browser; if you fill it in, paste the text of the /privacy page.
+
+## Safari
+
+Guide: https://developer.apple.com/documentation/safariservices/packaging-and-distributing-safari-web-extensions-with-app-store-connect
+
+Do this one last: it has a yearly fee, and Unsubie has never been run in Safari.
+
+1. Join the Apple Developer Program (https://developer.apple.com/programs/whats-included/).
+2. In App Store Connect, create an app record for macOS only. Unsubie needs Gmail's desktop page.
+3. Users and Access → Xcode Cloud → Safari Web Extension Packager: upload the zip. No Mac or Xcode is needed.
+4. Install the build through TestFlight and do one run on real Gmail before sending it to App Review.
 
 ## After a listing is live
 
