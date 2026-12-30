@@ -67,6 +67,15 @@ if (serveOnly) {
       const { hash } = new URL(url);
       if (hash) assert.ok((await response.text()).includes(`id="${hash.slice(1)}"`), `${url}: no such section`);
     }
+    // A touch phone can't load an extension: it gets the link to send, not the ZIP steps. The header stays with the reader.
+    const touch = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+    const small = await touch.newPage();
+    await small.goto(base + "/#install");
+    await small.waitForFunction(() => document.documentElement.classList.contains("scrolled"));
+    assert.equal(await small.locator(".share").isVisible(), true);
+    assert.equal(await small.locator(".install-steps").isVisible(), false);
+    assert.equal(await small.locator(".site-head").evaluate((el) => Math.round(el.getBoundingClientRect().top)), 0);
+    await touch.close();
     const phone = await browser.newPage({ viewport: { width: 320, height: 800 } });
     await phone.goto(base + "/try/");
     assert.equal(await phone.locator("input:checked").count(), 0);

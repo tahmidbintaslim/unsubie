@@ -85,6 +85,22 @@ for (const button of document.querySelectorAll<HTMLButtonElement>(".copy")) {
   });
 }
 
+const share = document.querySelector<HTMLButtonElement>(".share");
+if (share && (navigator.share || navigator.clipboard)) {
+  share.hidden = false;
+  share.addEventListener("click", async () => {
+    const url = location.origin + "/#install";
+    // Closing the share sheet rejects too, so a failure changes nothing on screen.
+    if (navigator.share) await navigator.share({ title: "Install Unsubie", url }).catch(() => {});
+    else await navigator.clipboard.writeText(url).then(() => (share.textContent = "Link copied"), () => {});
+  });
+}
+
+// The header follows the reader once the page has moved.
+const onScroll = () => document.documentElement.classList.toggle("scrolled", scrollY > 24);
+addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+
 async function reveal() {
   const targets = document.querySelectorAll<HTMLElement>(".steps li, .compare table, .plan, .finale");
   if (!targets.length && !document.querySelector(".screen")) return;
@@ -103,14 +119,9 @@ async function reveal() {
       onComplete: () => el.classList.remove("will-reveal"),
     });
   }
-  // Stacking scenes: as the next scene slides over, the one underneath eases back.
-  const scenes = [...document.querySelectorAll<HTMLElement>(".screen")];
-  scenes.forEach((scene, i) => {
-    const inner = scene.querySelector(".screen-inner");
-    gsap.from(scene.querySelector(".show > *"), { y: 80, opacity: 0, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: scene, start: "top 55%", once: true } });
-    const next = scenes[i + 1];
-    if (next && inner) gsap.to(inner, { scale: 0.94, opacity: 0.4, ease: "none", scrollTrigger: { trigger: next, start: "top bottom", end: "top top", scrub: true } });
-  });
+  for (const scene of document.querySelectorAll(".screen")) {
+    gsap.from(scene.querySelector(".show > *"), { y: 48, opacity: 0, duration: 0.9, ease: "expo.out", scrollTrigger: { trigger: scene, start: "top 80%", once: true } });
+  }
 }
 
 if (!reducedMotion) requestAnimationFrame(() => setTimeout(reveal, 0));
